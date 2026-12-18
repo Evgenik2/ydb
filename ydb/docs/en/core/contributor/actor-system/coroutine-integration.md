@@ -19,8 +19,11 @@ auto done = co_await ActorWaitForEvent<TEvIoDone>(cookie);
 
 // Foreign thread:
 actorSystem->Send(
-    new IEventHandle(actorId, senderId, new TEvIoDone(status), 0, cookie));
+    IEventHandle::Create(actorId, senderId, new TEvIoDone(status), 0, cookie));
 ```
+
+Use [the event handle factory](events-and-messaging.md) to set the sender
+and carry the original cookie back to the waiting actor.
 
 Use TActorSystem::Send, never IActor::Send, SelfId().Send, or
 TActivationContext::Send from the foreign thread. The latter APIs need actor

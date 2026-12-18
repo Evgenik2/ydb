@@ -79,22 +79,36 @@ be undeliverable.
 
 ## Sending, forwarding, and scheduling
 
+To send an event immediately, pass the payload to `Send`. If you need an
+explicit envelope, use `IEventHandle::Create` and pass the returned pointer
+directly to `Send`. To keep the envelope before sending it, use
+`IEventHandle::CreateHolder` for a `THolder` or `IEventHandle::CreateUnique`
+for a `std::unique_ptr`. The constructors are private so that all three
+factories can use the space reserved for the envelope.
+
+For a request derived from `TEventLocal`, `new TEvRequest("x")` allocates
+one block for the payload and its first envelope. The factory constructs
+the envelope in that block, including when `Send` calls the factory for you.
+The envelope owns the payload until you transfer ownership with `Release`
+or `ReleaseBase`. If you wrap the same payload again, the factory allocates
+a separate envelope because the first one may still be alive.
+
 Inside an activation:
 
 ```cpp
 Send(recipient, new TEvRequest("x"), flags, cookie);
 SelfId().Send(recipient, new TEvRequest("x"), flags, cookie);
 TActivationContext::Send(
-    new IEventHandle(recipient, SelfId(), new TEvRequest("x"),
-                     flags, cookie));
+    IEventHandle::Create(recipient, SelfId(), new TEvRequest("x"),
+                         flags, cookie));
 ```
 
 Outside actor execution:
 
 ```cpp
 actorSystem->Send(
-    new IEventHandle(recipient, sender, new TEvRequest("x"),
-                     flags, cookie));
+    IEventHandle::Create(recipient, sender, new TEvRequest("x"),
+                         flags, cookie));
 ```
 
 Do not use TLS-bound Send APIs from arbitrary threads. If a non-actor caller
@@ -228,7 +242,7 @@ When a request must be answered on the exact session that delivered it, use
 ev->InterconnectSession:
 
 ```cpp
-auto reply = MakeHolder<IEventHandle>(
+auto reply = IEventHandle::CreateHolder(
     ev->Sender, SelfId(), new TEvResponse("ok"), 0, ev->Cookie);
 if (ev->InterconnectSession) {
     reply->Rewrite(TEvInterconnect::EvForward, ev->InterconnectSession);

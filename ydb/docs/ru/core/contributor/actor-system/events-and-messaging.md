@@ -85,22 +85,37 @@ FlagForwardOnNondelivery имеет приоритет над TrackDelivery: о�
 
 ## Отправка, пересылка и планирование
 
+Для немедленной отправки передайте полезную нагрузку в `Send`. Если нужен
+явный конверт, вызовите `IEventHandle::Create` и сразу передайте полученный
+указатель в `Send`. Чтобы сохранить конверт до отправки, используйте
+`IEventHandle::CreateHolder` для `THolder` или `IEventHandle::CreateUnique`
+для `std::unique_ptr`. Конструкторы закрыты, чтобы все три фабрики могли
+использовать зарезервированное место под конверт.
+
+Если `TEvRequest` наследует `TEventLocal`, выражение `new TEvRequest("x")`
+выделяет один блок памяти для полезной нагрузки и первого конверта.
+Фабрика создаёт конверт в этом блоке, в том числе когда её вызывает `Send`.
+Конверт владеет полезной нагрузкой до передачи владения через `Release`
+или `ReleaseBase`. При повторной упаковке той же полезной нагрузки фабрика
+выделяет память для нового конверта отдельно, поскольку первый конверт
+может ещё существовать.
+
 Внутри активации:
 
 ```cpp
 Send(recipient, new TEvRequest("x"), flags, cookie);
 SelfId().Send(recipient, new TEvRequest("x"), flags, cookie);
 TActivationContext::Send(
-    new IEventHandle(recipient, SelfId(), new TEvRequest("x"),
-                     flags, cookie));
+    IEventHandle::Create(recipient, SelfId(), new TEvRequest("x"),
+                         flags, cookie));
 ```
 
 Вне выполнения актора:
 
 ```cpp
 actorSystem->Send(
-    new IEventHandle(recipient, sender, new TEvRequest("x"),
-                     flags, cookie));
+    IEventHandle::Create(recipient, sender, new TEvRequest("x"),
+                         flags, cookie));
 ```
 
 Не используйте API Send, зависящие от TLS, из произвольных потоков. Если
@@ -249,7 +264,7 @@ TEvNodeDisconnected означает, что **эта сессия заверш�
 доставила, используйте ev->InterconnectSession:
 
 ```cpp
-auto reply = MakeHolder<IEventHandle>(
+auto reply = IEventHandle::CreateHolder(
     ev->Sender, SelfId(), new TEvResponse("ok"), 0, ev->Cookie);
 if (ev->InterconnectSession) {
     reply->Rewrite(TEvInterconnect::EvForward, ev->InterconnectSession);

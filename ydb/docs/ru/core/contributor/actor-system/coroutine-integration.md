@@ -19,8 +19,11 @@ auto done = co_await ActorWaitForEvent<TEvIoDone>(cookie);
 
 // Foreign thread:
 actorSystem->Send(
-    new IEventHandle(actorId, senderId, new TEvIoDone(status), 0, cookie));
+    IEventHandle::Create(actorId, senderId, new TEvIoDone(status), 0, cookie));
 ```
+
+Используйте [фабрику конвертов](events-and-messaging.md), чтобы указать
+отправителя и вернуть ожидающему актору исходный cookie.
 
 Во внешнем потоке используйте TActorSystem::Send, а не IActor::Send,
 SelfId().Send или TActivationContext::Send. Последним API нужен акторный
