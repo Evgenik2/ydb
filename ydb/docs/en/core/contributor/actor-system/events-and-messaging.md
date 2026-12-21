@@ -86,9 +86,13 @@ directly to `Send`. To keep the envelope before sending it, use
 for a `std::unique_ptr`. The constructors are private so that all three
 factories can use the space reserved for the envelope.
 
-For a request derived from `TEventLocal`, `new TEvRequest("x")` allocates
+For a request derived from `TEventLocal`, `NActors::NewEvent<TEvRequest>("x")` allocates
 one block for the payload and its first envelope. The factory constructs
 the envelope in that block, including when `Send` calls the factory for you.
+If you need to keep the payload before sending it, `MakeEventUnique` and
+`MakeEventHolder` reserve the same space. A plain `new TEvRequest("x")`
+allocates only the payload, so sending it requires a separate envelope.
+
 The envelope owns the payload until you transfer ownership with `Release`
 or `ReleaseBase`. If you wrap the same payload again, the factory allocates
 a separate envelope because the first one may still be alive.
@@ -96,10 +100,10 @@ a separate envelope because the first one may still be alive.
 Inside an activation:
 
 ```cpp
-Send(recipient, new TEvRequest("x"), flags, cookie);
-SelfId().Send(recipient, new TEvRequest("x"), flags, cookie);
+Send(recipient, NActors::NewEvent<TEvRequest>("x"), flags, cookie);
+SelfId().Send(recipient, NActors::NewEvent<TEvRequest>("x"), flags, cookie);
 TActivationContext::Send(
-    IEventHandle::Create(recipient, SelfId(), new TEvRequest("x"),
+    IEventHandle::Create(recipient, SelfId(), NActors::NewEvent<TEvRequest>("x"),
                          flags, cookie));
 ```
 
@@ -107,7 +111,7 @@ Outside actor execution:
 
 ```cpp
 actorSystem->Send(
-    IEventHandle::Create(recipient, sender, new TEvRequest("x"),
+    IEventHandle::Create(recipient, sender, NActors::NewEvent<TEvRequest>("x"),
                          flags, cookie));
 ```
 
@@ -145,8 +149,8 @@ delivery, ownership, or ordering semantics; use them only after measurement.
 ### Timers
 
 ```cpp
-Schedule(TDuration::Seconds(1), new TEvWakeup);
-Schedule(deadlineMonotonic, new TEvWakeup);
+Schedule(TDuration::Seconds(1), NActors::NewEvent<TEvWakeup>());
+Schedule(deadlineMonotonic, NActors::NewEvent<TEvWakeup>());
 ```
 
 The IActor convenience overload constructs a self-addressed envelope whose
@@ -243,7 +247,7 @@ ev->InterconnectSession:
 
 ```cpp
 auto reply = IEventHandle::CreateHolder(
-    ev->Sender, SelfId(), new TEvResponse("ok"), 0, ev->Cookie);
+    ev->Sender, SelfId(), NActors::NewEvent<TEvResponse>("ok"), 0, ev->Cookie);
 if (ev->InterconnectSession) {
     reply->Rewrite(TEvInterconnect::EvForward, ev->InterconnectSession);
 }

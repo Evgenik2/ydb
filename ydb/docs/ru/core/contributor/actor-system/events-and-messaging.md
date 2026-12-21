@@ -92,9 +92,13 @@ FlagForwardOnNondelivery имеет приоритет над TrackDelivery: о�
 для `std::unique_ptr`. Конструкторы закрыты, чтобы все три фабрики могли
 использовать зарезервированное место под конверт.
 
-Если `TEvRequest` наследует `TEventLocal`, выражение `new TEvRequest("x")`
+Если `TEvRequest` наследует `TEventLocal`, выражение `NActors::NewEvent<TEvRequest>("x")`
 выделяет один блок памяти для полезной нагрузки и первого конверта.
 Фабрика создаёт конверт в этом блоке, в том числе когда её вызывает `Send`.
+Если событие нужно сохранить до отправки, `MakeEventUnique` и `MakeEventHolder`
+тоже резервируют место под конверт. Обычный `new TEvRequest("x")` выделяет
+память только для события. При отправке конверт потребует отдельного выделения памяти.
+
 Конверт владеет полезной нагрузкой до передачи владения через `Release`
 или `ReleaseBase`. При повторной упаковке той же полезной нагрузки фабрика
 выделяет память для нового конверта отдельно, поскольку первый конверт
@@ -103,10 +107,10 @@ FlagForwardOnNondelivery имеет приоритет над TrackDelivery: о�
 Внутри активации:
 
 ```cpp
-Send(recipient, new TEvRequest("x"), flags, cookie);
-SelfId().Send(recipient, new TEvRequest("x"), flags, cookie);
+Send(recipient, NActors::NewEvent<TEvRequest>("x"), flags, cookie);
+SelfId().Send(recipient, NActors::NewEvent<TEvRequest>("x"), flags, cookie);
 TActivationContext::Send(
-    IEventHandle::Create(recipient, SelfId(), new TEvRequest("x"),
+    IEventHandle::Create(recipient, SelfId(), NActors::NewEvent<TEvRequest>("x"),
                          flags, cookie));
 ```
 
@@ -114,7 +118,7 @@ TActivationContext::Send(
 
 ```cpp
 actorSystem->Send(
-    IEventHandle::Create(recipient, sender, new TEvRequest("x"),
+    IEventHandle::Create(recipient, sender, NActors::NewEvent<TEvRequest>("x"),
                          flags, cookie));
 ```
 
@@ -158,8 +162,8 @@ Lazy и Tail — локальные оптимизации планирован�
 ### Таймеры
 
 ```cpp
-Schedule(TDuration::Seconds(1), new TEvWakeup);
-Schedule(deadlineMonotonic, new TEvWakeup);
+Schedule(TDuration::Seconds(1), NActors::NewEvent<TEvWakeup>());
+Schedule(deadlineMonotonic, NActors::NewEvent<TEvWakeup>());
 ```
 
 Удобная перегрузка IActor создаёт конверт, адресованный самому актору,
@@ -265,7 +269,7 @@ TEvNodeDisconnected означает, что **эта сессия заверш�
 
 ```cpp
 auto reply = IEventHandle::CreateHolder(
-    ev->Sender, SelfId(), new TEvResponse("ok"), 0, ev->Cookie);
+    ev->Sender, SelfId(), NActors::NewEvent<TEvResponse>("ok"), 0, ev->Cookie);
 if (ev->InterconnectSession) {
     reply->Rewrite(TEvInterconnect::EvForward, ev->InterconnectSession);
 }

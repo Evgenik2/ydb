@@ -19,7 +19,7 @@ auto done = co_await ActorWaitForEvent<TEvIoDone>(cookie);
 
 // Foreign thread:
 actorSystem->Send(
-    IEventHandle::Create(actorId, senderId, new TEvIoDone(status), 0, cookie));
+    IEventHandle::Create(actorId, senderId, NActors::NewEvent<TEvIoDone>(status), 0, cookie));
 ```
 
 Use [the event handle factory](events-and-messaging.md) to set the sender
@@ -167,7 +167,7 @@ void Handle(TEvRequest::TPtr ev) {
     ev.Reset();
 
     if (auto it = InFlight.find(id); it != InFlight.end()) {
-        Send(replyTo, new TEvBusy, 0, replyCookie);
+        Send(replyTo, NActors::NewEvent<TEvBusy>(), 0, replyCookie);
         co_return;
     }
 
@@ -176,9 +176,9 @@ void Handle(TEvRequest::TPtr ev) {
     Y_DEFER { InFlight.erase(id); };
 
     const ui64 cookie = ++NextCookie; // actor member; fresh for every attempt
-    Send(Backend, new TEvWork(std::move(payload)), 0, cookie);
+    Send(Backend, NActors::NewEvent<TEvWork>(std::move(payload)), 0, cookie);
     auto done = co_await ActorWaitForEvent<TEvWorkDone>(cookie);
-    Send(replyTo, new TEvDone(done->Get()->Value), 0, replyCookie);
+    Send(replyTo, NActors::NewEvent<TEvDone>(done->Get()->Value), 0, replyCookie);
 }
 
 void Handle(TEvCancel::TPtr ev) {
@@ -225,7 +225,7 @@ void Handle(TEvWatch::TPtr& ev) {          // sync handler: TPtr&
     const ui64 id = ev->Get()->Id;
     if (auto it = Watches.find(id); it != Watches.end() && !it->second.Refs) {
         // Application-defined reply: retry after the old loop has unwound.
-        Send(ev->Sender, new TEvWatchRetry, 0, ev->Cookie);
+        Send(ev->Sender, NActors::NewEvent<TEvWatchRetry>(), 0, ev->Cookie);
         return;
     }
     auto& w = Watches[id];
@@ -250,7 +250,7 @@ void WatchLoop(ui64 id) {                   // void + co_await => TActorTask
 
     const ui64 cookie = ++NextCookie; // fresh for this subscription incarnation
     for (;;) {
-        Send(Source, new TEvSubscribe(id), IEventHandle::FlagTrackDelivery, cookie);
+        Send(Source, NActors::NewEvent<TEvSubscribe>(id), IEventHandle::FlagTrackDelivery, cookie);
         auto ev = co_await ActorWaitForEvent<IEventHandle>(cookie);
         ApplyUpdate(id, ev);               // re-find Watches[id] if needed
     }
