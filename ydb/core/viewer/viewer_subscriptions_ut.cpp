@@ -270,7 +270,7 @@ Y_UNIT_TEST_SUITE(ViewerSubscriptions) {
 
         collector.Armed = true;
         TAutoPtr<IEventHandle> handle;
-        runtime.Send(IEventHandle::Create(NKikimr::NViewer::MakeViewerID(0), sender,
+        runtime.Send(IEventHandle::New(NKikimr::NViewer::MakeViewerID(0), sender,
             NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpIncomingRequest>(request), 0));
         runtime.GrabEdgeEvent<NHttp::TEvHttpProxy::TEvHttpOutgoingResponse>(handle);
         runtime.SimulateSleep(TDuration::Seconds(1));
@@ -356,7 +356,7 @@ Y_UNIT_TEST_SUITE(ViewerSubscriptions) {
 
         collector.Armed = true;
         TAutoPtr<IEventHandle> handle;
-        runtime.Send(IEventHandle::Create(NKikimr::NViewer::MakeViewerID(0), sender,
+        runtime.Send(IEventHandle::New(NKikimr::NViewer::MakeViewerID(0), sender,
             NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpIncomingRequest>(request), 0));
         runtime.GrabEdgeEvent<NHttp::TEvHttpProxy::TEvHttpOutgoingResponse>(handle);
         runtime.SimulateSleep(TDuration::Seconds(1));

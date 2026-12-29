@@ -322,7 +322,7 @@ void TViewerPipeClient::SendEvent(std::unique_ptr<IEventHandle> event) {
 }
 
 void TViewerPipeClient::SendRequest(TActorId recipient, IEventBase* ev, ui32 flags, ui64 cookie, NWilson::TTraceId traceId) {
-    SendEvent(IEventHandle::CreateUnique(recipient, SelfId(), ev, flags, cookie, nullptr /*forwardOnNondelivery*/, std::move(traceId)));
+    SendEvent(IEventHandle::MakeUnique(recipient, SelfId(), ev, flags, cookie, nullptr /*forwardOnNondelivery*/, std::move(traceId)));
 }
 
 void TViewerPipeClient::SendRequestToPipe(TActorId pipe, IEventBase* ev, ui64 cookie, NWilson::TTraceId traceId) {
