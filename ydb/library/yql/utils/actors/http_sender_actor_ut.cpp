@@ -43,7 +43,7 @@ struct TTestBootstrap {
     {
         auto sender = Runtime.AllocateEdgeActor();
         auto req = NHttp::THttpOutgoingRequest::CreateRequestGet("124");
-        Runtime.Send(IEventHandle::Create(HttpSenderActorId, sender,
+        Runtime.Send(IEventHandle::New(HttpSenderActorId, sender,
             NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpOutgoingRequest>(req, allowConnectionReuse)));
     }
 
@@ -60,7 +60,7 @@ struct TTestBootstrap {
         UNIT_ASSERT(event);
         UNIT_ASSERT_VALUES_EQUAL(event->AllowConnectionReuse, allowConnectionReuse);
 
-        Runtime.Send(IEventHandle::Create(
+        Runtime.Send(IEventHandle::New(
             HttpSenderActorId,
             HttpProxyActorId,
             NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpIncomingResponse>(event->Request, NHttp::THttpIncomingResponsePtr(response.release()))));

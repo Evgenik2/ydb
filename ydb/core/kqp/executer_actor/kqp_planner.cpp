@@ -922,7 +922,7 @@ TString TKqpPlanner::GetEstimationsInfo() const {
 
 void TKqpPlanner::Unsubscribe() {
     for (ui64 nodeId: TrackingNodes) {
-        TlsActivationContext->Send(NActors::IEventHandle::Create(
+        TlsActivationContext->Send(NActors::IEventHandle::New(
             TActivationContext::InterconnectProxy(nodeId), ExecuterId, NActors::NewEvent<TEvents::TEvUnsubscribe>()));
     }
 }

@@ -789,7 +789,7 @@ public:
             {"nextAttemptDelay", CalculateNextAttemptDelay(MessageSettings, ResolveAttempts)});
         TlsActivationContext->Schedule(
             CalculateNextAttemptDelay(MessageSettings, ResolveAttempts),
-            IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvResolveRequestPlanned>(), 0, 0));
+            IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvResolveRequestPlanned>(), 0, 0));
     }
 
     void Handle(TEvPrivate::TEvResolveRequestPlanned::TPtr&) {

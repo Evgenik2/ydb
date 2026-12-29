@@ -790,7 +790,7 @@ private:
         TIntrusiveConstPtr<NACLib::TUserToken> anonToken =
             new NACLib::TUserToken(TVector<NACLib::TSID>{});
 
-        Runtime->Send(IEventHandle::Create(compileService, edgeActor,
+        Runtime->Send(IEventHandle::New(compileService, edgeActor,
             NActors::NewEvent<TEvKqp::TEvCompileRequest>(
                 anonToken, /*clientAddress*/ "", /*uid*/ Nothing(),
                 TMaybe<TKqpQueryId>(std::move(queryId)),

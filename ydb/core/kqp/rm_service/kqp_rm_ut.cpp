@@ -288,14 +288,14 @@ public:
     // The state of the query memory as the compute scheduler service pushes it, the mon page request sent after it is
     // handled after it
     TString SetQueryMemoryState(ui32 nodeInd, ui64 limit, ui64 usage) {
-        Runtime->Send(IEventHandle::Create(ResourceManagers[nodeInd], Runtime->AllocateEdgeActor(nodeInd),
+        Runtime->Send(IEventHandle::New(ResourceManagers[nodeInd], Runtime->AllocateEdgeActor(nodeInd),
             NActors::NewEvent<NRm::TEvQueryMemoryState>(limit, usage)), nodeInd, true);
         return RenderRmMonPage(nodeInd);
     }
 
     TIntrusivePtr<NResourceBroker::IResourceBroker> GetInstantBroker(ui32 nodeInd = 0) {
         auto edge = Runtime->AllocateEdgeActor(nodeInd);
-        Runtime->Send(IEventHandle::Create(ResourceBrokers[nodeInd], edge,
+        Runtime->Send(IEventHandle::New(ResourceBrokers[nodeInd], edge,
             NActors::NewEvent<TEvResourceBroker::TEvResourceBrokerRequest>()), nodeInd, true);
         auto response = Runtime->GrabEdgeEvent<TEvResourceBroker::TEvResourceBrokerResponse>(edge);
         UNIT_ASSERT(response);
@@ -364,7 +364,7 @@ public:
     TString RenderBrokerState(ui32 nodeInd = 0) {
         TMockMonRequest request;
         auto edge = Runtime->AllocateEdgeActor(nodeInd);
-        Runtime->Send(IEventHandle::Create(ResourceBrokers[nodeInd], edge, NActors::NewEvent<NMon::TEvHttpInfo>(request)), nodeInd, true);
+        Runtime->Send(IEventHandle::New(ResourceBrokers[nodeInd], edge, NActors::NewEvent<NMon::TEvHttpInfo>(request)), nodeInd, true);
 
         TAutoPtr<IEventHandle> handle;
         auto* response = Runtime->GrabEdgeEvent<NMon::TEvHttpInfoRes>(handle);
@@ -375,7 +375,7 @@ public:
     TString RenderRmMonPage(ui32 nodeInd = 0) {
         TMockMonRequest request;
         auto edge = Runtime->AllocateEdgeActor(nodeInd);
-        Runtime->Send(IEventHandle::Create(ResourceManagers[nodeInd], edge, NActors::NewEvent<NMon::TEvHttpInfo>(request)), nodeInd, true);
+        Runtime->Send(IEventHandle::New(ResourceManagers[nodeInd], edge, NActors::NewEvent<NMon::TEvHttpInfo>(request)), nodeInd, true);
 
         TAutoPtr<IEventHandle> handle;
         auto* response = Runtime->GrabEdgeEvent<NMon::TEvHttpInfoRes>(handle);
@@ -403,7 +403,7 @@ public:
         const TActorId proxy = Runtime->GetInterconnectProxy(nodeIndexFrom, nodeIndexTo);
 
         Runtime->Send(
-            IEventHandle::Create(
+            IEventHandle::New(
                 proxy,  TActorId(), NActors::NewEvent<TEvInterconnect::TEvDisconnect>(), 0, 0),
                 nodeIndexFrom, true);
 
@@ -1354,7 +1354,7 @@ void KqpRm::TotalLimitReconfigure() {
         auto response = NActors::MakeEventUnique<TEvResourceBroker::TEvConfigResponse>();
         response->QueueConfig.ConstructInPlace();
         response->QueueConfig->MutableLimit()->SetMemory(memory);
-        Runtime->Send(IEventHandle::Create(ResourceManagers.front(), Runtime->AllocateEdgeActor(), response.release()));
+        Runtime->Send(IEventHandle::New(ResourceManagers.front(), Runtime->AllocateEdgeActor(), response.release()));
         for (int i = 0; i < 100 && rm->GetLocalResources().Memory != expectedFree; ++i) {
             Runtime->DispatchEvents(TDispatchOptions(), TDuration::MilliSeconds(10));
         }
@@ -2729,7 +2729,7 @@ void KqpRm::ArenaBrokerNotReady() {
     UNIT_ASSERT_EQUAL(result.GetStatus(), NKikimrKqp::TEvStartKqpTasksResponse::INTERNAL_ERROR);
 
     Runtime->SetObserverFunc(prevObserverFunc);
-    Runtime->Send(IEventHandle::Create(ResourceBrokers[0], ResourceManagers[0], NActors::NewEvent<TEvResourceBroker::TEvResourceBrokerRequest>()));
+    Runtime->Send(IEventHandle::New(ResourceBrokers[0], ResourceManagers[0], NActors::NewEvent<TEvResourceBroker::TEvResourceBrokerRequest>()));
     TickArenaAdjust();
     AssertResourceBrokerSensors(0, 100, 0, 0, 1);
     AssertArenaSensors(100, 100, 0);
@@ -3440,7 +3440,7 @@ void KqpRm::ArenaShrinksWhenNodeTotalDrops() {
         auto response = NActors::MakeEventUnique<TEvResourceBroker::TEvConfigResponse>();
         response->QueueConfig.ConstructInPlace();
         response->QueueConfig->MutableLimit()->SetMemory(memory);
-        Runtime->Send(IEventHandle::Create(ResourceManagers.front(), Runtime->AllocateEdgeActor(), response.release()));
+        Runtime->Send(IEventHandle::New(ResourceManagers.front(), Runtime->AllocateEdgeActor(), response.release()));
         Runtime->DispatchEvents(TDispatchOptions(), TDuration::MilliSeconds(10));
     };
 
@@ -3488,7 +3488,7 @@ void KqpRm::ArenaReclaimsSurplusWhileGrowthIsWanted() {
         auto response = NActors::MakeEventUnique<TEvResourceBroker::TEvConfigResponse>();
         response->QueueConfig.ConstructInPlace();
         response->QueueConfig->MutableLimit()->SetMemory(memory);
-        Runtime->Send(IEventHandle::Create(ResourceManagers.front(), Runtime->AllocateEdgeActor(), response.release()));
+        Runtime->Send(IEventHandle::New(ResourceManagers.front(), Runtime->AllocateEdgeActor(), response.release()));
         Runtime->DispatchEvents(TDispatchOptions(), TDuration::MilliSeconds(10));
     };
 

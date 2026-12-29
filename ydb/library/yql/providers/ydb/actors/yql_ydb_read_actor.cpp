@@ -166,7 +166,7 @@ private:
     }
 
     static void OnRespond(TActorSystem* ass, const TActorId& selfId, const ::NYdb::NClickhouseInternal::TAsyncScanResult& result) {
-        ass->Send(IEventHandle::Create(selfId, TActorId(), NActors::NewEvent<TEvPrivate::TEvScanResult>(const_cast<::NYdb::NClickhouseInternal::TAsyncScanResult&>(result).ExtractValueSync())));
+        ass->Send(IEventHandle::New(selfId, TActorId(), NActors::NewEvent<TEvPrivate::TEvScanResult>(const_cast<::NYdb::NClickhouseInternal::TAsyncScanResult&>(result).ExtractValueSync())));
     }
 
     void Handle(TEvPrivate::TEvScanResult::TPtr& result) {
@@ -205,7 +205,7 @@ private:
             Send(ComputeActorId, NActors::NewEvent<TEvAsyncInputError>(InputIndex, ::NYdb::NAdapters::ToYqlIssues(res.GetIssues()), NYql::NDqProto::StatusIds::EXTERNAL_ERROR));
         } else {
             WakeUpTime = TMonotonic::Now() + Min(TDuration::Seconds(3), TDuration::MilliSeconds(0x30U * (1U << ++Retried)));
-            ActorSystem->Schedule(WakeUpTime, IEventHandle::Create(SelfId(), TActorId(), NActors::NewEvent<TEvPrivate::TEvRetryTime>()));
+            ActorSystem->Schedule(WakeUpTime, IEventHandle::New(SelfId(), TActorId(), NActors::NewEvent<TEvPrivate::TEvRetryTime>()));
         }
     }
 

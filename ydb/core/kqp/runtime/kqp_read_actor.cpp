@@ -931,7 +931,7 @@ public:
             {"logPrefix", this->LogPrefix},
             {"readId", id},
             {"delay", delay});
-        TlsActivationContext->Schedule(delay, IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvRetryShard>(id, Reads[id].LastSeqNo)));
+        TlsActivationContext->Schedule(delay, IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvRetryShard>(id, Reads[id].LastSeqNo)));
     }
 
     void DoRetryRead(ui64 id) {
@@ -1097,7 +1097,7 @@ public:
         FirstShardStarted = true;
 
         if (auto delay = ShardTimeout()) {
-            TlsActivationContext->Schedule(*delay, IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvRetryShard>(id, Reads[id].LastSeqNo)));
+            TlsActivationContext->Schedule(*delay, IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvRetryShard>(id, Reads[id].LastSeqNo)));
         }
     }
 
@@ -1705,7 +1705,7 @@ public:
                             IEventHandle::FlagTrackDelivery);
 
                         if (auto delay = ShardTimeout()) {
-                            TlsActivationContext->Schedule(*delay, IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvRetryShard>(id, Reads[id].LastSeqNo)));
+                            TlsActivationContext->Schedule(*delay, IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvRetryShard>(id, Reads[id].LastSeqNo)));
                         }
                     } else {
                         Reads[id].Finished = true;

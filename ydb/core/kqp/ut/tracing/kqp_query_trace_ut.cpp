@@ -1138,14 +1138,14 @@ Y_UNIT_TEST_SUITE(TKqpQueryTrace) {
                 tables[0].SetTablePath("/Root/table-1");
                 request = NActors::MakeEventUnique<NKqp::TEvKqpSnapshot::TEvCreateSnapshotRequest>(std::move(tables), 0);
             }
-            runtime.Send(IEventHandle::Create(manager, sender, request.release(), 0, 0, nullptr, NWilson::TTraceId(traceId)), 0, true);
+            runtime.Send(IEventHandle::New(manager, sender, request.release(), 0, 0, nullptr, NWilson::TTraceId(traceId)), 0, true);
             const auto result = runtime.GrabEdgeEventRethrow<NKqp::TEvKqpSnapshot::TEvCreateSnapshotResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL(static_cast<int>(result->Get()->Status), static_cast<int>(NKikimrIssues::TStatusIds::SUCCESS));
             UNIT_ASSERT(forwarded);
             if constexpr (!Mvcc) {
                 runtime.SimulateSleep(TDuration::Seconds(11));
                 UNIT_ASSERT(refreshed);
-                runtime.Send(IEventHandle::Create(manager, sender, NActors::NewEvent<NKqp::TEvKqpSnapshot::TEvDiscardSnapshot>()));
+                runtime.Send(IEventHandle::New(manager, sender, NActors::NewEvent<NKqp::TEvKqpSnapshot::TEvDiscardSnapshot>()));
                 runtime.SimulateSleep(TDuration::Seconds(1));
                 UNIT_ASSERT(discarded);
             }
@@ -1327,7 +1327,7 @@ Y_UNIT_TEST_SUITE(TKqpQueryTrace) {
         UNIT_ASSERT(!future.IsReady());
         auto response = NActors::MakeEventUnique<NStat::TEvStatistics::TEvGetStatisticsResult>();
         response->Success = false;
-        runtime.Send(IEventHandle::Create(request->Sender, statistics, response.release()));
+        runtime.Send(IEventHandle::New(request->Sender, statistics, response.release()));
         runtime.WaitFor("Metadata result", [&] { return future.IsReady(); });
         UNIT_ASSERT(future.GetValue().Success()); // Optional statistics failure preserves metadata.
         UNIT_ASSERT(future.GetValue().Metadata && !future.GetValue().Metadata->StatsLoaded);
@@ -1937,7 +1937,7 @@ Y_UNIT_TEST_SUITE(TKqpQueryTrace) {
                 if (!interrupted && ev->TraceId && ev->GetTypeRewrite() == TEvPipeCache::TEvForward::EventType) {
                     const auto* forward = ev->Get<TEvPipeCache::TEvForward>();
                     if (forward->Ev->Type() == TEvDataShard::TEvRead::EventType) {
-                        runtime.Send(IEventHandle::Create(ev->Sender, ev->Recipient,
+                        runtime.Send(IEventHandle::New(ev->Sender, ev->Recipient,
                             NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(forward->TabletId, true)), 0, true);
                         interrupted = true;
                         return true;

@@ -3686,7 +3686,7 @@ public:
         auto delay = ReadsState.GetDelay(shardId, allowInstantRetry);
         if (delay > TDuration::Zero()) {
             shardIt->IsScheduledRetry = true;
-            TlsActivationContext->Schedule(delay, IEventHandle::Create(this->SelfId(), this->SelfId(), NActors::NewEvent<typename TEvPrivate::TEvRetryRead>(shardId)));
+            TlsActivationContext->Schedule(delay, IEventHandle::New(this->SelfId(), this->SelfId(), NActors::NewEvent<typename TEvPrivate::TEvRetryRead>(shardId)));
         } else {
             DoRetryRead(shardId);
         }
@@ -4054,7 +4054,7 @@ public:
         }
 
         if (delay > TDuration::Zero()) {
-            TlsActivationContext->Schedule(delay, IEventHandle::Create(this->SelfId(), this->SelfId(), NActors::NewEvent<typename TEvPrivate::TEvRetrySingleRead>(readId)));
+            TlsActivationContext->Schedule(delay, IEventHandle::New(this->SelfId(), this->SelfId(), NActors::NewEvent<typename TEvPrivate::TEvRetrySingleRead>(readId)));
         } else {
             DoRetrySingleRead(readId);
         }

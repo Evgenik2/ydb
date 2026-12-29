@@ -569,7 +569,7 @@ public:
             DoRetryLockRequest(failedRequestId, lockState, failedRequest);
         } else {
             TlsActivationContext->Schedule(
-                delay, IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryLock>(failedRequestId))
+                delay, IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryLock>(failedRequestId))
             );
         }
 

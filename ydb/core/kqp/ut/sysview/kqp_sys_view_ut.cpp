@@ -1523,7 +1523,7 @@ order by SessionId;)", "%Y-%m-%d %H:%M:%S %Z", sessionsSet.front().GetId().data(
                 }
                 ++failedRequests;
                 if constexpr (Disconnect) {
-                    runtime.Send(IEventHandle::Create(ev->Sender, ev->Recipient,
+                    runtime.Send(IEventHandle::New(ev->Sender, ev->Recipient,
                         NActors::NewEvent<TEvInterconnect::TEvNodeDisconnected>(deadNodeId), 0, ev->Cookie));
                 } else {
                     runtime.Send(new IEventHandle(ev->Sender, ev->Recipient,
@@ -2465,7 +2465,7 @@ order by SessionId;)", "%Y-%m-%d %H:%M:%S %Z", sessionsSet.front().GetId().data(
             auto& lookup = request->ResultSet.emplace_back();
             lookup.Path = SplitPath(path);
             lookup.Operation = TNavigate::OpTable;
-            runtime.Send(IEventHandle::Create(MakeSchemeCacheID(), owner,
+            runtime.Send(IEventHandle::New(MakeSchemeCacheID(), owner,
                 NActors::NewEvent<TEvTxProxySchemeCache::TEvNavigateKeySet>(std::move(request))), tenant.NodeIdx);
             auto metadata = runtime.GrabEdgeEvent<TEvTxProxySchemeCache::TEvNavigateKeySetResult>(owner, TDuration::Seconds(10));
             UNIT_ASSERT(metadata);
@@ -2481,7 +2481,7 @@ order by SessionId;)", "%Y-%m-%d %H:%M:%S %Z", sessionsSet.front().GetId().data(
                 path, std::move(ranges), {}, nullptr, false);
             UNIT_ASSERT(scan);
             auto scanner = runtime.Register(scan.Release(), tenant.NodeIdx);
-            runtime.Send(IEventHandle::Create(scanner, owner, NActors::NewEvent<TEvKqpCompute::TEvScanDataAck>(1024)), tenant.NodeIdx);
+            runtime.Send(IEventHandle::New(scanner, owner, NActors::NewEvent<TEvKqpCompute::TEvScanDataAck>(1024)), tenant.NodeIdx);
             auto error = runtime.GrabEdgeEvent<TEvKqpCompute::TEvScanError>(owner, TDuration::Seconds(10));
             UNIT_ASSERT(error);
             UNIT_ASSERT_VALUES_EQUAL(error->Get()->Record.GetStatus(), Ydb::StatusIds::UNSUPPORTED);
@@ -2501,7 +2501,7 @@ order by SessionId;)", "%Y-%m-%d %H:%M:%S %Z", sessionsSet.front().GetId().data(
             auto edge = runtime.AllocateEdgeActor(nodeIndex);
             TKqpWarmupConfig config;
             auto actor = runtime.Register(CreateKqpWarmupActor(config, database, "", {edge}), nodeIndex);
-            runtime.Send(IEventHandle::Create(actor, edge,
+            runtime.Send(IEventHandle::New(actor, edge,
                 NActors::NewEvent<TEvStartWarmup>(1, TVector<ui32>{runtime.GetNodeId(nodeIndex)})), nodeIndex);
             auto complete = runtime.GrabEdgeEvent<TEvKqpWarmupComplete>(edge,
                 config.HardDeadline + TDuration::Seconds(1));
@@ -2574,7 +2574,7 @@ order by SessionId;)", "%Y-%m-%d %H:%M:%S %Z", sessionsSet.front().GetId().data(
             entry.SyncVersion = true;
         }
         const auto edge = runtime.AllocateEdgeActor();
-        runtime.Send(IEventHandle::Create(MakeSchemeCacheID(), edge,
+        runtime.Send(IEventHandle::New(MakeSchemeCacheID(), edge,
             NActors::NewEvent<TEvTxProxySchemeCache::TEvNavigateKeySet>(std::move(navigate))));
         auto response = runtime.GrabEdgeEvent<TEvTxProxySchemeCache::TEvNavigateKeySetResult>(edge);
         UNIT_ASSERT_VALUES_EQUAL(response->Get()->Request->ErrorCount, 0);

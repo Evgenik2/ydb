@@ -2984,7 +2984,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetType(NKikimrKqp::QUERY_TYPE_SQL_DDL);
             ev->Record.MutableRequest()->SetQuery(queryText);
 
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL(reply->Get()->Record.GetYdbStatus(), Ydb::StatusIds::SUCCESS);
         };
@@ -2999,7 +2999,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetUsePublicResponseDataFormat(true);
             ActorIdToProto(sender, ev->Record.MutableRequestActorId());
 
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL_C(
                 reply->Get()->Record.GetYdbStatus(),
@@ -3086,7 +3086,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetAction(NKikimrKqp::QUERY_ACTION_EXECUTE);
             ev->Record.MutableRequest()->SetType(NKikimrKqp::QUERY_TYPE_SQL_DDL);
             ev->Record.MutableRequest()->SetQuery(queryText);
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL(reply->Get()->Record.GetYdbStatus(), Ydb::StatusIds::SUCCESS);
         };
@@ -3100,7 +3100,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetQuery(queryText);
             ev->Record.MutableRequest()->SetUsePublicResponseDataFormat(true);
             ActorIdToProto(sender, ev->Record.MutableRequestActorId());
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL_C(
                 reply->Get()->Record.GetYdbStatus(),
@@ -3198,7 +3198,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetAction(NKikimrKqp::QUERY_ACTION_EXECUTE);
             ev->Record.MutableRequest()->SetType(NKikimrKqp::QUERY_TYPE_SQL_DDL);
             ev->Record.MutableRequest()->SetQuery(queryText);
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL(reply->Get()->Record.GetYdbStatus(), Ydb::StatusIds::SUCCESS);
         };
@@ -3212,7 +3212,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetQuery(queryText);
             ev->Record.MutableRequest()->SetUsePublicResponseDataFormat(true);
             ActorIdToProto(sender, ev->Record.MutableRequestActorId());
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL_C(
                 reply->Get()->Record.GetYdbStatus(),
@@ -3297,7 +3297,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetAction(NKikimrKqp::QUERY_ACTION_EXECUTE);
             ev->Record.MutableRequest()->SetType(NKikimrKqp::QUERY_TYPE_SQL_DDL);
             ev->Record.MutableRequest()->SetQuery(queryText);
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL(reply->Get()->Record.GetYdbStatus(), Ydb::StatusIds::SUCCESS);
         };
@@ -3311,7 +3311,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetQuery(queryText);
             ev->Record.MutableRequest()->SetUsePublicResponseDataFormat(true);
             ActorIdToProto(sender, ev->Record.MutableRequestActorId());
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL_C(
                 reply->Get()->Record.GetYdbStatus(),
@@ -3404,7 +3404,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetAction(NKikimrKqp::QUERY_ACTION_EXECUTE);
             ev->Record.MutableRequest()->SetType(NKikimrKqp::QUERY_TYPE_SQL_DDL);
             ev->Record.MutableRequest()->SetQuery(queryText);
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL(reply->Get()->Record.GetYdbStatus(), Ydb::StatusIds::SUCCESS);
         };
@@ -3418,7 +3418,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetQuery(queryText);
             ev->Record.MutableRequest()->SetUsePublicResponseDataFormat(true);
             ActorIdToProto(sender, ev->Record.MutableRequestActorId());
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL_C(
                 reply->Get()->Record.GetYdbStatus(),
@@ -3518,7 +3518,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetAction(NKikimrKqp::QUERY_ACTION_EXECUTE);
             ev->Record.MutableRequest()->SetType(NKikimrKqp::QUERY_TYPE_SQL_DDL);
             ev->Record.MutableRequest()->SetQuery(queryText);
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL(reply->Get()->Record.GetYdbStatus(), Ydb::StatusIds::SUCCESS);
         };
@@ -3532,7 +3532,7 @@ Y_UNIT_TEST_SUITE(KqpScan) {
             ev->Record.MutableRequest()->SetQuery(queryText);
             ev->Record.MutableRequest()->SetUsePublicResponseDataFormat(true);
             ActorIdToProto(sender, ev->Record.MutableRequestActorId());
-            runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+            runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
             auto reply = runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender);
             UNIT_ASSERT_VALUES_EQUAL_C(
                 reply->Get()->Record.GetYdbStatus(),

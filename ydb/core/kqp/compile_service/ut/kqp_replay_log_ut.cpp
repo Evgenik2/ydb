@@ -39,7 +39,7 @@ void CompileQuery(TTestActorRuntime& runtime, const TString& sql) {
 
     TIntrusiveConstPtr<NACLib::TUserToken> userToken = new NACLib::TUserToken("root@builtin", {});
 
-    runtime.Send(IEventHandle::Create(
+    runtime.Send(IEventHandle::New(
         compileService,
         edgeActor,
         NActors::NewEvent<TEvKqp::TEvCompileRequest>(

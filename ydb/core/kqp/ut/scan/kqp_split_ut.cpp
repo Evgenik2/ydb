@@ -305,7 +305,7 @@ Y_UNIT_TEST_SUITE(KqpSplit) {
     {
         auto &runtime = *server->GetRuntime();
         auto request = MakeSQLRequest(sql, dml);
-        runtime.Send(IEventHandle::Create(NKqp::MakeKqpProxyID(runtime.GetNodeId()), sender, request.Release()));
+        runtime.Send(IEventHandle::New(NKqp::MakeKqpProxyID(runtime.GetNodeId()), sender, request.Release()));
     }
 
     void ExecSQL(NActors::TTestActorRuntime& runtime,
@@ -317,7 +317,7 @@ Y_UNIT_TEST_SUITE(KqpSplit) {
         TAutoPtr<IEventHandle> handle;
 
         auto request = MakeSQLRequest(sql, dml);
-        runtime.Send(IEventHandle::Create(NKqp::MakeKqpProxyID(runtime.GetNodeId()), sender, request.Release()));
+        runtime.Send(IEventHandle::New(NKqp::MakeKqpProxyID(runtime.GetNodeId()), sender, request.Release()));
         auto ev = runtime.GrabEdgeEventRethrow<NKqp::TEvKqp::TEvQueryResponse>(sender);
         UNIT_ASSERT_VALUES_EQUAL(ev->Get()->Record.GetYdbStatus(), code);
     }
@@ -331,7 +331,7 @@ Y_UNIT_TEST_SUITE(KqpSplit) {
         ev->Record.MutableRequest()->SetQuery(queryText);
         ev->Record.MutableRequest()->SetUsePublicResponseDataFormat(true);
         ActorIdToProto(sender, ev->Record.MutableRequestActorId());
-        runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+        runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
     }
 
     void SendScanQuery(TTestActorRuntime* runtime, TActorId kqpProxy, TActorId sender, const TString& queryText) {
@@ -341,7 +341,7 @@ Y_UNIT_TEST_SUITE(KqpSplit) {
         ev->Record.MutableRequest()->SetQuery(queryText);
         ev->Record.MutableRequest()->SetKeepSession(false);
         ActorIdToProto(sender, ev->Record.MutableRequestActorId());
-        runtime->Send(IEventHandle::Create(kqpProxy, sender, ev.release()));
+        runtime->Send(IEventHandle::New(kqpProxy, sender, ev.release()));
     }
 
     void CollectKeysTo(TVector<ui64>* collectedKeys, TTestActorRuntime* runtime, TActorId sender) {
@@ -770,7 +770,7 @@ Y_UNIT_TEST_SUITE(KqpSplit) {
         parameter.mutable_type()->mutable_optional_type()->mutable_item()->set_type_id(Ydb::Type::UINT64);
         parameter.mutable_value()->set_uint64_value(1);
         ActorIdToProto(setup.Sender, ev->Record.MutableRequestActorId());
-        setup.Runtime->Send(IEventHandle::Create(setup.KqpProxy, setup.Sender, ev.release()));
+        setup.Runtime->Send(IEventHandle::New(setup.KqpProxy, setup.Sender, ev.release()));
 
         auto reply = setup.Runtime->GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(setup.Sender);
         UNIT_ASSERT_VALUES_EQUAL(reply->Get()->Record.GetYdbStatus(), Ydb::StatusIds::BAD_REQUEST);

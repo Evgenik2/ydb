@@ -45,7 +45,7 @@ namespace {
         request.MutableQueryCachePolicy()->set_keep_in_cache(true);
         request.MutableTxControl()->mutable_begin_tx()->mutable_serializable_read_write();
         request.MutableTxControl()->set_commit_tx(true);
-        runtime.Send(IEventHandle::Create(MakeKqpProxyID(runtime.GetNodeId(nodeIndex)), edge,
+        runtime.Send(IEventHandle::New(MakeKqpProxyID(runtime.GetNodeId(nodeIndex)), edge,
             event.release()), nodeIndex);
         auto response = runtime.GrabEdgeEvent<TEvKqp::TEvQueryResponse>(edge, TDuration::Seconds(10));
         UNIT_ASSERT(response);
@@ -448,7 +448,7 @@ namespace {
             env.Runtime.DispatchEvents(opts, TDuration::Seconds(1));
         }
 
-        env.Runtime.Send(IEventHandle::Create(warmupActorId, warmupEdge,
+        env.Runtime.Send(IEventHandle::New(warmupActorId, warmupEdge,
             NActors::NewEvent<TEvStartWarmup>(env.NodeCount, CollectNodeIds(env))), env.NodeId);
         return env.Runtime.GrabEdgeEvent<TEvKqpWarmupComplete>(warmupEdge, timeout);
     }
@@ -1261,7 +1261,7 @@ namespace {
                 env.Runtime.DispatchEvents(opts, TDuration::Seconds(1));
             }
 
-            env.Runtime.Send(IEventHandle::Create(warmupActorId, warmupEdge,
+            env.Runtime.Send(IEventHandle::New(warmupActorId, warmupEdge,
                 NActors::NewEvent<TEvStartWarmup>(env.NodeCount, CollectNodeIds(env))), env.NodeId);
             auto warmupComplete = env.Runtime.GrabEdgeEvent<TEvKqpWarmupComplete>(
                 warmupEdge, warmupActorConfig.HardDeadline + TDuration::Seconds(5));
@@ -1309,7 +1309,7 @@ namespace {
                 env.Runtime.DispatchEvents(opts, TDuration::Seconds(1));
             }
 
-            env.Runtime.Send(IEventHandle::Create(warmupActorId, warmupEdge,
+            env.Runtime.Send(IEventHandle::New(warmupActorId, warmupEdge,
                 NActors::NewEvent<TEvStartWarmup>(env.NodeCount, CollectNodeIds(env))), env.NodeId);
             auto warmupComplete = env.Runtime.GrabEdgeEvent<TEvKqpWarmupComplete>(
                 warmupEdge, warmupActorConfig.HardDeadline + TDuration::Seconds(1));

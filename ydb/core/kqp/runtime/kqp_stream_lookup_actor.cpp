@@ -814,7 +814,7 @@ private:
 
             if (auto delay = ShardTimeout()) {
                 TlsActivationContext->Schedule(
-                    *delay, IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryRead>(read.Id, read.LastSeqNo))
+                    *delay, IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryRead>(read.Id, read.LastSeqNo))
                 );
             }
         }
@@ -1293,7 +1293,7 @@ private:
 
         if (auto delay = ShardTimeout()) {
             TlsActivationContext->Schedule(
-                *delay, IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryRead>(readId, lastSeqNo))
+                *delay, IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryRead>(readId, lastSeqNo))
             );
         }
     }
@@ -1343,7 +1343,7 @@ private:
                 {"readId", failedRead.Id},
                 {"delay", delay});
             TlsActivationContext->Schedule(
-                delay, IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryRead>(failedRead.Id, failedRead.LastSeqNo, /*instantStart = */ true))
+                delay, IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryRead>(failedRead.Id, failedRead.LastSeqNo, /*instantStart = */ true))
             );
         }
     }
@@ -1382,7 +1382,7 @@ private:
                 {"lockId", failedLock.Id},
                 {"delay", delay});
             TlsActivationContext->Schedule(
-                delay, IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryLock>(failedLock.Id, /*instantStart = */ true))
+                delay, IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryLock>(failedLock.Id, /*instantStart = */ true))
             );
         }
     }
@@ -1423,7 +1423,7 @@ private:
         Send(MakeSchemeCacheID(), NActors::NewEvent<TEvTxProxySchemeCache::TEvResolveKeySet>(request), 0, 0, LookupActorStateSpan.GetTraceId());
 
         SchemeCacheRequestTimeoutTimer = CreateLongTimer(TlsActivationContext->AsActorContext(), SchemeCacheRequestTimeout,
-            IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvSchemeCacheRequestTimeout>()));
+            IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvSchemeCacheRequestTimeout>()));
     }
 
     bool AllReadsFinished() const {

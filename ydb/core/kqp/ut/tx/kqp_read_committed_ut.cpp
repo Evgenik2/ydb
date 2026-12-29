@@ -2247,7 +2247,7 @@ Y_UNIT_TEST_SUITE(KqpReadCommitted) {
                 "buffer lock request was not captured by the observer");
 
             const auto& [actorId, tabletId] = HijackedLocks[sentReplies];
-            runtime.Send(NActors::IEventHandle::Create(actorId, NActors::TActorId(),
+            runtime.Send(NActors::IEventHandle::New(actorId, NActors::TActorId(),
                 NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(tabletId, true)));
             ++sentReplies;
         }
@@ -2358,7 +2358,7 @@ Y_UNIT_TEST_SUITE(KqpReadCommitted) {
             if (HijackedLocks.size() > sentDps) {
                 idleRounds = 0;
                 const auto& [actorId, tabletId] = HijackedLocks[sentDps];
-                runtime.Send(NActors::IEventHandle::Create(actorId, NActors::TActorId(),
+                runtime.Send(NActors::IEventHandle::New(actorId, NActors::TActorId(),
                     NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(tabletId, true)));
                 ++sentDps;
             } else {

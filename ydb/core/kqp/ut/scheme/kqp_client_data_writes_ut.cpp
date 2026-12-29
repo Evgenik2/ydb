@@ -302,7 +302,7 @@ Y_UNIT_TEST_SUITE(ClientDataWrites) {
             query->SetType(NKikimrKqp::QUERY_TYPE_SQL_SCRIPT_STREAMING);
             query->SetQuery(write);
             query->SetIsInternalCall(internalCall);
-            runtime.Send(IEventHandle::Create(MakeKqpProxyID(runtime.GetNodeId()), sender, request.release()));
+            runtime.Send(IEventHandle::New(MakeKqpProxyID(runtime.GetNodeId()), sender, request.release()));
 
             auto response = runtime.GrabEdgeEventRethrow<TEvKqp::TEvQueryResponse>(sender, TDuration::Seconds(30));
             UNIT_ASSERT(response);

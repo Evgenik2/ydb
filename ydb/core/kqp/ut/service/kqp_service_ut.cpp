@@ -54,7 +54,7 @@ namespace {
         runtime.SetObserverFunc(grab);
 
         auto shutdownState = new TKqpShutdownState();
-        runtime.Send(IEventHandle::Create(NKqp::MakeKqpNodeServiceID(nodeId), {},
+        runtime.Send(IEventHandle::New(NKqp::MakeKqpNodeServiceID(nodeId), {},
                      NActors::NewEvent<TEvKqp::TEvInitiateShutdownRequest>(shutdownState)), nodeIndexToShutdown);
 
         auto future = kikimr.RunInThreadPool([&queryClient, &query](){
@@ -130,7 +130,7 @@ Y_UNIT_TEST_SUITE(KqpService) {
         runtime.SetObserverFunc([&](TAutoPtr<IEventHandle>& ev) {
             if (ev->GetTypeRewrite() == NWorkloadManager::TEvContinueRequest::EventType && ++continueRequests == 1) {
                 const auto* msg = ev->Get<NWorkloadManager::TEvContinueRequest>();
-                runtime.Send(IEventHandle::Create(ev->Recipient, ev->Sender,
+                runtime.Send(IEventHandle::New(ev->Recipient, ev->Sender,
                     NActors::NewEvent<NWorkloadManager::TEvContinueRequest>(
                         msg->QueryId, msg->Status, msg->PoolId, msg->PoolConfig, msg->Issues), ev->Flags, ev->Cookie));
             }
@@ -502,7 +502,7 @@ Y_UNIT_TEST_SUITE(KqpService) {
         auto* txControl = req.MutableTxControl();
         txControl->mutable_begin_tx()->mutable_serializable_read_write();
         txControl->set_commit_tx(true);
-        runtime->Send(IEventHandle::Create(MakeKqpProxyID(runtime->GetNodeId(0)), edge, ev.release()));
+        runtime->Send(IEventHandle::New(MakeKqpProxyID(runtime->GetNodeId(0)), edge, ev.release()));
 
         // Wait until the compute actors are up AND the session has issued its cancel
         // subscription (which we are holding).
@@ -1072,7 +1072,7 @@ struct TDictCase {
                 if (nodeShuttingDownReceived && ev->Recipient.NodeId() != shuttingDownNodeId) {
                     retryStarted = true;
                     auto disconnectEv = NActors::NewEvent<TEvInterconnect::TEvNodeDisconnected>(shuttingDownNodeId);
-                    runtime.Send(IEventHandle::Create(executerActorId, TActorId(), disconnectEv), 0, true);
+                    runtime.Send(IEventHandle::New(executerActorId, TActorId(), disconnectEv), 0, true);
                 }
             }
 
@@ -1082,7 +1082,7 @@ struct TDictCase {
         runtime.SetObserverFunc(observer);
 
         auto shutdownState = new TKqpShutdownState();
-        runtime.Send(IEventHandle::Create(NKqp::MakeKqpNodeServiceID(shuttingDownNodeId), {},
+        runtime.Send(IEventHandle::New(NKqp::MakeKqpNodeServiceID(shuttingDownNodeId), {},
                      NActors::NewEvent<TEvKqp::TEvInitiateShutdownRequest>(shutdownState)), nodeToShutdown);
 
         auto result = kikimr.RunCall([&queryClient]() {

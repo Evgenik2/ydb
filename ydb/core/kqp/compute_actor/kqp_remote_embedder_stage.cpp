@@ -203,7 +203,7 @@ namespace NKikimr::NMiniKQL {
                     }
                     if (!Timer_.Get() || !Timer_.Get()->IsArmed()) {
                         Timer_.Reset(NActors::ISchedulerCookie::Make2Way());
-                        TActivationContext::Schedule(deadline - now, NActors::IEventHandle::Create(ComputeCtx_.GetRemoteEmbedderWakeupActor(), NActors::TActorId{},
+                        TActivationContext::Schedule(deadline - now, NActors::IEventHandle::New(ComputeCtx_.GetRemoteEmbedderWakeupActor(), NActors::TActorId{},
                                                                                                              NActors::NewEvent<TEvDqCompute::TEvResumeExecution>(EResumeSource::CAWakeupCallback)), Timer_.Get());
                     }
                     Waiting_ = true;

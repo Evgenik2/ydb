@@ -794,7 +794,7 @@ void TKqpScanFetcherActor::RetryDeliveryProblem(TShardState::TPtr state) {
         {"retryDelay", retryDelay});
 
     state->RetryTimer = CreateLongTimer(TlsActivationContext->AsActorContext(), retryDelay,
-        IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryShard>(state->TabletId, state->Generation)));
+        IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvRetryShard>(state->TabletId, state->Generation)));
 }
 
 void TKqpScanFetcherActor::ResolveShard(TShardState& state) {

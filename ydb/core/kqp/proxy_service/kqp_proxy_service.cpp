@@ -1667,7 +1667,7 @@ public:
     void StartQueryTimeout(ui64 requestId, TDuration timeout, NYql::NDqProto::StatusIds::StatusCode status = NYql::NDqProto::StatusIds::TIMEOUT) {
         TActorId timeoutTimer = CreateLongTimer(
             TlsActivationContext->AsActorContext(), timeout,
-            IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvOnRequestTimeout>(requestId, timeout, status, 0))
+            IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvPrivate::TEvOnRequestTimeout>(requestId, timeout, status, 0))
         );
 
         YDB_LOG_DEBUG("Scheduled timeout timer for actor",

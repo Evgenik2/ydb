@@ -4151,7 +4151,7 @@ public:
             );
 
             auto forwardId = NWorkloadManager::MakeServiceId(SelfId().NodeId());
-            Send(IEventHandle::Create(*QueryState->PoolHandlerActor, SelfId(), event.release(), IEventHandle::FlagForwardOnNondelivery, 0, &forwardId));
+            Send(IEventHandle::New(*QueryState->PoolHandlerActor, SelfId(), event.release(), IEventHandle::FlagForwardOnNondelivery, 0, &forwardId));
             QueryState->PoolHandlerActor = Nothing();
         }
 

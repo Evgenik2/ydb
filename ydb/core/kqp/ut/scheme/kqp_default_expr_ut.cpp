@@ -681,7 +681,7 @@ public:
             request->TempTablesState = std::move(tempTables);
             request->Split = true;
         }
-        Runtime.Send(IEventHandle::Create(CompileService, Edge, request.Release()));
+        Runtime.Send(IEventHandle::New(CompileService, Edge, request.Release()));
     }
 
     static auto MakeValidationRequest(ui32 columnCount = 1, TInstant deadline = TInstant::Max(),
