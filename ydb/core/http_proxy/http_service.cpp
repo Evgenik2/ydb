@@ -85,7 +85,7 @@ namespace NKikimr::NHttpProxy {
         ev->PrivateKeyFile = config.GetKey();
         ev->PreboundSocket = std::move(PreboundSocket);
 
-        ctx.Send(NActors::IEventHandle::Create(MakeHttpServerServiceID(), TActorId(),
+        ctx.Send(NActors::IEventHandle::New(MakeHttpServerServiceID(), TActorId(),
                                            ev.Release(), 0, true));
         ctx.Send(MakeHttpServerServiceID(),
                  NActors::NewEvent<NHttp::TEvHttpProxy::TEvRegisterHandler>("/", MakeHttpProxyID()));

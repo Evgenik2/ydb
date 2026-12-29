@@ -225,7 +225,7 @@ Y_UNIT_TEST(DeliveryProblemRetriesBlacklistByCookie) {
     UNIT_ASSERT(child2);
 
     const size_t before = env.Forwards.size();
-    env.Runtime.Send(IEventHandle::Create(
+    env.Runtime.Send(IEventHandle::New(
         env.Consumer,
         TActorId(),
         NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(child2->TabletId, true),

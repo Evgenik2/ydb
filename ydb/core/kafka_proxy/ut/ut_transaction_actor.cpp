@@ -284,7 +284,7 @@ namespace {
                 }
                 auto event = NActors::MakeEventUnique<NKafka::TEvKafka::TEvAddPartitionsToTxnRequest>(correlationId, NKafka::TMessagePtr<NKafka::TAddPartitionsToTxnRequestData>({}, message), Ctx->Edge, Database, Database);
 
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, event.release()));
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, event.release()));
 
                 return Ctx->Runtime->GrabEdgeEvent<NKafka::TEvKafka::TEvResponse>();
             }
@@ -302,7 +302,7 @@ namespace {
                     Database,
                     Database);
 
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, event.release()));
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, event.release()));
 
                 return Ctx->Runtime->GrabEdgeEvent<NKafka::TEvKafka::TEvResponse>();
             }
@@ -327,7 +327,7 @@ namespace {
                 }
                 auto event = NActors::MakeEventUnique<NKafka::TEvKafka::TEvTxnOffsetCommitRequest>(correlationId, NKafka::TMessagePtr<NKafka::TTxnOffsetCommitRequestData>({}, message), Ctx->Edge, Database, Database);
 
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, event.release()));
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, event.release()));
 
                 return Ctx->Runtime->GrabEdgeEvent<NKafka::TEvKafka::TEvResponse>();
             }
@@ -346,7 +346,7 @@ namespace {
                     Database,
                     enableKafkaServerlessTransactionsFlag);
 
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, event.release()));
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, event.release()));
             }
 
             THolder<NKafka::TEvKafka::TEvResponse> SendEndTxnRequest(bool commit = false, ui64 correlationId = 0) {

@@ -183,7 +183,7 @@ Y_UNIT_TEST_SUITE(KafkaAuthzRecheck) {
 
         NKikimr::TEvTicketParser::TError retryableError;
         retryableError.Message = "Retry token recheck";
-        runtime->Send(IEventHandle::Create(
+        runtime->Send(IEventHandle::New(
             firstRequest->Sender,
             ticketParserEdge,
             NActors::NewEvent<NKikimr::TEvTicketParser::TEvAuthorizeTicketResult>(firstRequest->Get()->Ticket, retryableError),

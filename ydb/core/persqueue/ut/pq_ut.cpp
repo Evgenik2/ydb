@@ -609,7 +609,7 @@ void TestCompactionSurvivesFailedBlobRead(ECompactionBlobReadInjection injection
                     std::move(blobs),
                     error);
                 poisoned->Check();
-                ev.Reset(IEventHandle::Create(recipient, sender, poisoned));
+                ev.Reset(IEventHandle::New(recipient, sender, poisoned));
             }
         }
         return TTestActorRuntimeBase::EEventAction::PROCESS;
@@ -1339,7 +1339,7 @@ void TestMirroredOffsetSurvivesRestart(bool kafkaBatch) {
         const ui64 expectedEndOffset = prefill ? 1 : mirroredOffset;
         auto replicationData = NActors::MakeEventUnique<TEvPQ::TEvReplicationData>();
         replicationData->MirroredOffset = mirroredOffset;
-        tc.Runtime->Send(IEventHandle::Create(partitionActor, mirrorer, replicationData.release(), 0, 17));
+        tc.Runtime->Send(IEventHandle::New(partitionActor, mirrorer, replicationData.release(), 0, 17));
         tc.Runtime->SimulateSleep(TDuration::Seconds(1));
         PQGetPartInfo(expectedStartOffset, expectedEndOffset, tc);
 
@@ -2741,7 +2741,7 @@ Y_UNIT_TEST(TestAccountReadQuota) {
                 Cerr << "Captured kesus quota request event from " << ev->Sender.ToString() << Endl;
                 if (!AtomicGet(stop)) {
                     quoterRequests.Inc();
-                    tc.Runtime->Send(IEventHandle::Create(
+                    tc.Runtime->Send(IEventHandle::New(
                         ev->Sender, TActorId{},
                         NActors::NewEvent<TEvQuota::TEvClearance>(TEvQuota::TEvClearance::EResult::Success), 0, ev->Cookie)
                     );
@@ -2835,7 +2835,7 @@ Y_UNIT_TEST(TestPartitionWriteQuota) {
             [&](TAutoPtr<IEventHandle>& ev) {
                 if (ev->CastAsLocal<TEvQuota::TEvRequest>()) {
                     Cerr << "Captured kesus quota request event from " << ev->Sender.ToString() << Endl;
-                    tc.Runtime->Send(IEventHandle::Create(
+                    tc.Runtime->Send(IEventHandle::New(
                         ev->Sender, TActorId{},
                         NActors::NewEvent<TEvQuota::TEvClearance>(TEvQuota::TEvClearance::EResult::Success), 0, ev->Cookie)
                     );

@@ -461,7 +461,7 @@ TPipeBreakGuard::TPipeBreakGuard(
             broken->fetch_add(1);
             const ui64 subscribeCookie = ev->Get()->Options.SubscribeCookie;
 
-            rt->Send(IEventHandle::Create(
+            rt->Send(IEventHandle::New(
                 ev->Sender,
                 ev->Recipient,
                 NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(tabletId, true /*notDelivered*/),

@@ -69,7 +69,7 @@ void TWriteSessionsQuoterTest::Notify(const TBucketKey& key) {
 }
 
 void TWriteSessionsQuoterTest::Remove(const TBucketKey& key) {
-    Runtime.Send(IEventHandle::Create(Quoter, Runtime.AllocateEdgeActor(),
+    Runtime.Send(IEventHandle::New(Quoter, Runtime.AllocateEdgeActor(),
         NActors::NewEvent<TEvQuoter::TEvRemove>(key.Database, key.Topic, key.Partition, key.Generation)));
 }
 
@@ -81,7 +81,7 @@ TActorId TWriteSessionsQuoterTest::Acquire(const TBucketKey& key) {
 
 void TWriteSessionsQuoterTest::AcquireFrom(const TActorId& actor, const TBucketKey& key) {
     // Deliver synchronously so negative assertions do not advance virtual time.
-    Runtime.Send(IEventHandle::Create(Quoter, actor,
+    Runtime.Send(IEventHandle::New(Quoter, actor,
         NActors::NewEvent<TEvQuoter::TEvAcquireQuota>(key.Database, key.Topic, key.Partition, key.Generation)));
 }
 

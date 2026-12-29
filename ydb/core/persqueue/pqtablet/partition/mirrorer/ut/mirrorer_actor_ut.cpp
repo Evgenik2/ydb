@@ -513,7 +513,7 @@ struct TMirrorerEnv {
         auto& entry = response->Request->ResultSet.at(0);
         entry.Status = NSchemeCache::TSchemeCacheNavigate::EStatus::Ok;
         entry.SecurityObject = MakeIntrusive<TSecurityObject>(owner, TString(), false);
-        Runtime.Send(IEventHandle::Create(NavigationSenders[index], MakeSchemeCacheID(), response.release()), 0, true);
+        Runtime.Send(IEventHandle::New(NavigationSenders[index], MakeSchemeCacheID(), response.release()), 0, true);
         Dispatch();
     }
 
@@ -647,7 +647,7 @@ struct TMirrorerEnv {
     }
 
     void SendPersistDone(ui64 endOffset) {
-        Runtime.Send(IEventHandle::Create(Mirrorer, Partition, NActors::NewEvent<TEvPQ::TEvPersistDone>(endOffset)), 0, true);
+        Runtime.Send(IEventHandle::New(Mirrorer, Partition, NActors::NewEvent<TEvPQ::TEvPersistDone>(endOffset)), 0, true);
         Dispatch();
     }
 
@@ -659,7 +659,7 @@ struct TMirrorerEnv {
         config.SetYdbDatabasePath(Database);
         config.SetTopicPath(TopicPath);
         *config.MutablePartitionConfig()->MutableMirrorFrom() = mirrorFrom;
-        Runtime.Send(IEventHandle::Create(
+        Runtime.Send(IEventHandle::New(
             Mirrorer,
             Partition,
             NActors::NewEvent<TEvPQ::TEvChangePartitionConfig>(MakeTopicConverter(Database, TopicPath), config)
@@ -868,7 +868,7 @@ Y_UNIT_TEST(SessionEventsAndConfigChange) {
     env.Dispatch();
     UNIT_ASSERT(env.Factory.Session(0).Partition->DestroyConfirmed);
 
-    env.Runtime.Send(IEventHandle::Create(
+    env.Runtime.Send(IEventHandle::New(
         env.Mirrorer, env.Partition, NActors::NewEvent<TEvPQ::TEvRequestPartitionStatus>()
     ), 0, true);
     env.Dispatch();
@@ -1049,7 +1049,7 @@ Y_UNIT_TEST(ReadBalancerChangedResendsLatestConfig) {
     env.StartSession(0, 10, 10);
 
     const auto notifyReadBalancerChanged = [&] {
-        env.Runtime.Send(IEventHandle::Create(env.Mirrorer, env.Partition,
+        env.Runtime.Send(IEventHandle::New(env.Mirrorer, env.Partition,
             NActors::NewEvent<TEvPQ::TEvReadBalancerChanged>()), 0, true);
         env.Dispatch();
     };
@@ -1094,7 +1094,7 @@ Y_UNIT_TEST(ConfigChangeClearsOnlyAppliedReplicationConfig) {
         UNIT_ASSERT_VALUES_EQUAL(env.CapturedReplicationData.size(), 2u);
         UNIT_ASSERT_VALUES_EQUAL(env.CapturedReplicationData.back()->OffsetsByConsumers.at("consumer"), 5u);
         UNIT_ASSERT(!env.CapturedReplicationData.back()->TabletConfig);
-        env.Runtime.Send(IEventHandle::Create(env.Mirrorer, env.Partition,
+        env.Runtime.Send(IEventHandle::New(env.Mirrorer, env.Partition,
             NActors::NewEvent<TEvPQ::TEvReadBalancerChanged>()), 0, true);
         env.Dispatch();
 
@@ -1121,7 +1121,7 @@ Y_UNIT_TEST(InitialConfigIsRetainedUntilVersionZeroIsApplied) {
     mirrorFrom.SetMirrorConsumerOffsets(true);
     env.SendChangeConfig(mirrorFrom);
     UNIT_ASSERT_VALUES_EQUAL(env.CapturedReplicationData.size(), 2u);
-    env.Runtime.Send(IEventHandle::Create(env.Mirrorer, env.Partition,
+    env.Runtime.Send(IEventHandle::New(env.Mirrorer, env.Partition,
         NActors::NewEvent<TEvPQ::TEvReadBalancerChanged>()), 0, true);
     env.Dispatch();
     UNIT_ASSERT_VALUES_EQUAL(env.CapturedReplicationData.size(), 3u);
@@ -1129,7 +1129,7 @@ Y_UNIT_TEST(InitialConfigIsRetainedUntilVersionZeroIsApplied) {
     UNIT_ASSERT_VALUES_EQUAL(env.CapturedReplicationData.back()->TabletConfig->GetVersion(), 0);
 
     env.SendChangeConfig(mirrorFrom, ui64(0));
-    env.Runtime.Send(IEventHandle::Create(env.Mirrorer, env.Partition,
+    env.Runtime.Send(IEventHandle::New(env.Mirrorer, env.Partition,
         NActors::NewEvent<TEvPQ::TEvReadBalancerChanged>()), 0, true);
     env.Dispatch();
     UNIT_ASSERT_VALUES_EQUAL(env.CapturedReplicationData.size(), 4u);
@@ -1211,7 +1211,7 @@ Y_UNIT_TEST(PersistDoneAdvancesConsumerOffsetsWithoutMessages) {
         UNIT_ASSERT_VALUES_EQUAL(env.CapturedReplicationData.back()->OffsetsByConsumers.at("consumer"), 0u);
 
         // Only the owning partition can confirm the persisted boundary.
-        env.Runtime.Send(IEventHandle::Create(env.Mirrorer, env.Tablet,
+        env.Runtime.Send(IEventHandle::New(env.Mirrorer, env.Tablet,
             NActors::NewEvent<TEvPQ::TEvPersistDone>(confirmedOffset + 1)), 0, true);
         env.Dispatch();
         UNIT_ASSERT_VALUES_EQUAL(env.CapturedReplicationData.size(), 1u);
@@ -1642,8 +1642,8 @@ Y_UNIT_TEST(CreateSessionExceptionAndCredentialsError) {
 
 Y_UNIT_TEST(PendingCredentialsBlocksCreateConsumer) {
     TMirrorerEnv env({.PendingCredentials = true});
-    env.Runtime.Send(IEventHandle::Create(env.Mirrorer, env.Mirrorer, NActors::NewEvent<TEvPQ::TEvInitCredentials>()), 0, true);
-    env.Runtime.Send(IEventHandle::Create(env.Mirrorer, env.Mirrorer, NActors::NewEvent<TEvPQ::TEvCreateConsumer>()), 0, true);
+    env.Runtime.Send(IEventHandle::New(env.Mirrorer, env.Mirrorer, NActors::NewEvent<TEvPQ::TEvInitCredentials>()), 0, true);
+    env.Runtime.Send(IEventHandle::New(env.Mirrorer, env.Mirrorer, NActors::NewEvent<TEvPQ::TEvCreateConsumer>()), 0, true);
     env.Dispatch();
     UNIT_ASSERT(env.Factory.Sessions.empty());
 }
@@ -1764,7 +1764,7 @@ Y_UNIT_TEST(DoProcessNextReaderEventWakeupWithoutData) {
     TMirrorerEnv env;
     env.Advance(TDuration::Seconds(1));
     env.StartSession(0, 0, 10);
-    env.Runtime.Send(IEventHandle::Create(env.Mirrorer, env.Mirrorer, NActors::NewEvent<TEvents::TEvWakeup>()), 0, true);
+    env.Runtime.Send(IEventHandle::New(env.Mirrorer, env.Mirrorer, NActors::NewEvent<TEvents::TEvWakeup>()), 0, true);
     env.Dispatch();
     UNIT_ASSERT(env.Factory.Session(0).WaitEventCount > 0);
 }

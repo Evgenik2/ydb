@@ -51,7 +51,7 @@ void TKafkaDescribeGroupsActor::Bootstrap(const NActors::TActorContext& ctx) {
         Become(&TKafkaDescribeGroupsActor::StateWork);
         ctx.ActorSystem()->Schedule(
             TDuration::Seconds(WAIT_REQUESTS_SECONDS),
-            IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvents::TEvWakeup>())
+            IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvents::TEvWakeup>())
         );
     } else {
         YDB_LOG_ERROR("No EnableKafkaNativeBalancing FeatureFlag set",

@@ -120,7 +120,7 @@ namespace NKikimr::NPersQueueTests {
                 const auto sender = runtime.AllocateEdgeActor();
                 auto forward = NActors::MakeEventUnique<TEvTabletResolver::TEvForward>(SS, nullptr);
                 forward->Ev.Reset(new IEventHandle(TActorId(), sender, CreateRequest(txId, CreateTransaction("/Root/PQ", scheme))));
-                runtime.Send(IEventHandle::Create(MakeTabletResolverID(), sender, forward.release()), 0);
+                runtime.Send(IEventHandle::New(MakeTabletResolverID(), sender, forward.release()), 0);
 
                 auto subscriber = NSchemeShardUT_Private::CreateNotificationSubscriber(runtime, SS);
                 runtime.Send(new IEventHandle(subscriber, sender, new NSchemeShard::TEvSchemeShard::TEvNotifyTxCompletion(txId)));

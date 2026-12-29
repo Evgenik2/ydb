@@ -164,7 +164,7 @@ Y_UNIT_TEST_SUITE(KafkaMtls) {
 
         auto clientResponse = std::make_shared<TEvKafka::TEvResponse>(
             0, std::make_shared<TSaslAuthenticateResponseData>(), EKafkaErrors::NONE_ERROR);
-        runtime->Send(NActors::IEventHandle::Create(
+        runtime->Send(NActors::IEventHandle::New(
             connectionId, NActors::TActorId(),
             NActors::NewEvent<TEvKafka::TEvAuthResult>(EAuthSteps::SUCCESS, clientResponse)));
 

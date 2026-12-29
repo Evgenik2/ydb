@@ -32,7 +32,7 @@ namespace {
             }
 
             THolder<NKafka::TEvKafka::TEvSaveTxnProducerResponse> SaveTxnProducer(const TString& txnId, i64 producerId, i16 producerEpoch) {
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge,
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge,
                     NActors::NewEvent<NKafka::TEvKafka::TEvSaveTxnProducerRequest>(txnId, NKafka::TProducerInstanceId{producerId, producerEpoch}, 5000)));
                 auto response = Ctx->Runtime->GrabEdgeEvent<NKafka::TEvKafka::TEvSaveTxnProducerResponse>();
                 UNIT_ASSERT(response != nullptr);
@@ -53,7 +53,7 @@ namespace {
                     message->Topics.push_back(topic);
                 }
                 auto event = NActors::MakeEventUnique<NKafka::TEvKafka::TEvAddPartitionsToTxnRequest>(correlationId, NKafka::TMessagePtr<NKafka::TAddPartitionsToTxnRequestData>({}, message), Ctx->Edge, Database, Database);
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, event.release()));
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, event.release()));
             }
 
             void SendTxnOffsetCommitRequest(ui64 correlationId, const TString& txnId, i64 producerId, i16 producerEpoch, std::vector<TopicPartitions> topicPartitions) {
@@ -72,7 +72,7 @@ namespace {
                     message->Topics.push_back(topic);
                 }
                 auto event = NActors::MakeEventUnique<NKafka::TEvKafka::TEvTxnOffsetCommitRequest>(correlationId, NKafka::TMessagePtr<NKafka::TTxnOffsetCommitRequestData>({}, message), Ctx->Edge, Database, Database);
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, event.release()));
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, event.release()));
             }
 
             void SendEndTxnRequest(ui64 correlationId, const TString& txnId, i64 producerId, i16 producerEpoch) {
@@ -81,7 +81,7 @@ namespace {
                 message->ProducerId = producerId;
                 message->ProducerEpoch = producerEpoch;
                 auto event = NActors::MakeEventUnique<NKafka::TEvKafka::TEvEndTxnRequest>(correlationId, NKafka::TMessagePtr<NKafka::TEndTxnRequestData>({}, message), Ctx->Edge, Database, Database);
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, event.release()));
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, event.release()));
             }
     };
 

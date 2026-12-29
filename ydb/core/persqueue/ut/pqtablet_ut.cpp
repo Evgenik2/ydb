@@ -5507,7 +5507,7 @@ void TPQTabletFixture::SendAcquireReadQuota(ui64 cookie, const TActorId& sender)
         false, // externalOperation
         TActorId{} // pipeClient
     );
-    auto handle = NActors::IEventHandle::Create({}, sender, request.release());
+    auto handle = NActors::IEventHandle::New({}, sender, request.release());
     Ctx->Runtime->Send(ReadQuoter->Quoter,
                        Ctx->Edge,
                        new TEvPQ::TEvRequestQuota(cookie, handle));

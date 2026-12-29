@@ -235,7 +235,7 @@ Y_UNIT_TEST(PartialFailListsPartitions) {
             ++broken;
             const ui64 tabletId = ev->Get()->TabletId;
             const ui64 subscribeCookie = ev->Get()->Options.SubscribeCookie;
-            rt->Send(NActors::IEventHandle::Create(
+            rt->Send(NActors::IEventHandle::New(
                 ev->Sender,
                 ev->Recipient,
                 NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(tabletId, true),
@@ -281,7 +281,7 @@ Y_UNIT_TEST(TwoPartitionsOneFails) {
             }
             ++broken;
             const ui64 subscribeCookie = ev->Get()->Options.SubscribeCookie;
-            rt->Send(NActors::IEventHandle::Create(
+            rt->Send(NActors::IEventHandle::New(
                 ev->Sender,
                 ev->Recipient,
                 NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(tabletId, true),

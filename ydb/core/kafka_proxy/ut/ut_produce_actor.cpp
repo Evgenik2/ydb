@@ -153,7 +153,7 @@ namespace {
                     topicData.PartitionData.push_back(partitionData);
                 }
                 message->TopicData.push_back(topicData);
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge,
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge,
                     NActors::NewEvent<TEvKafka::TEvProduceRequest>(0, NKafka::TMessagePtr<NKafka::TProduceRequestData>(recordsBuffer, message))));
             }
 
@@ -181,7 +181,7 @@ namespace {
             }
 
             void SetSchemeCacheReplyTopicNotFound() {
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(MakeSchemeCacheID(), Ctx->Edge,
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(MakeSchemeCacheID(), Ctx->Edge,
                     NActors::NewEvent<TDummySchemeCacheActor::TEvReplyTopicNotFound>()));
             }
 
@@ -206,13 +206,13 @@ namespace {
             }
 
             void SendWatchNotifyUpdated(NSchemeCache::TDescribeResult::TCPtr result) {
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge,
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge,
                     NActors::NewEvent<TEvTxProxySchemeCache::TEvWatchNotifyUpdated>(
                         0, TopicPath, TPathId{}, std::move(result))));
             }
 
             void SendWatchNotifyDeleted() {
-                Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge,
+                Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge,
                     NActors::NewEvent<TEvTxProxySchemeCache::TEvWatchNotifyDeleted>(0, TopicPath, TPathId{})));
             }
 
@@ -507,7 +507,7 @@ namespace {
 
             Ctx->Runtime->AdvanceCurrentTime(TDuration::Seconds(31));
 
-            Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, NActors::NewEvent<TEvKafka::TEvWakeup>()));
+            Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, NActors::NewEvent<TEvKafka::TEvWakeup>()));
 
             auto response = Ctx->Runtime->GrabEdgeEvent<NKafka::TEvKafka::TEvResponse>();
 
@@ -543,7 +543,7 @@ namespace {
             UNIT_ASSERT(Ctx->Runtime->DispatchEvents(options));
 
             Ctx->Runtime->AdvanceCurrentTime(TDuration::Seconds(31));
-            Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, NActors::NewEvent<TEvKafka::TEvWakeup>()));
+            Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, NActors::NewEvent<TEvKafka::TEvWakeup>()));
 
             auto response = GrabProduceResponse();
             const auto produceResponse = std::dynamic_pointer_cast<NKafka::TProduceResponseData>(response->Response);
@@ -587,7 +587,7 @@ namespace {
             UNIT_ASSERT(Ctx->Runtime->DispatchEvents(options));
 
             Ctx->Runtime->AdvanceCurrentTime(TDuration::Seconds(31));
-            Ctx->Runtime->SingleSys()->Send(IEventHandle::Create(ActorId, Ctx->Edge, NActors::NewEvent<TEvKafka::TEvWakeup>()));
+            Ctx->Runtime->SingleSys()->Send(IEventHandle::New(ActorId, Ctx->Edge, NActors::NewEvent<TEvKafka::TEvWakeup>()));
 
             auto response = GrabProduceResponse();
             const auto produceResponse = std::dynamic_pointer_cast<NKafka::TProduceResponseData>(response->Response);
@@ -615,7 +615,7 @@ namespace {
             auto observer = [&](TAutoPtr<IEventHandle>& input) {
                 if (input->CastAsLocal<TEvPartitionWriter::TEvWriteRequest>()) {
                     if (writeRequestsCounter++ == 0) {
-                        Ctx->Runtime->Send(IEventHandle::Create(input->Sender, input->Recipient,
+                        Ctx->Runtime->Send(IEventHandle::New(input->Sender, input->Recipient,
                             NActors::NewEvent<TEvPartitionWriter::TEvDisconnected>(TEvPartitionWriter::TEvWriteResponse::EErrorCode::InternalError)));
                         return TTestActorRuntimeBase::EEventAction::DROP;
                     }

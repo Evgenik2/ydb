@@ -189,7 +189,7 @@ public:
 
                 broken->fetch_add(1);
                 const ui64 subscribeCookie = ev->Get()->Options.SubscribeCookie;
-                rt->Send(IEventHandle::Create(
+                rt->Send(IEventHandle::New(
                     ev->Sender,
                     ev->Recipient,
                     NActors::NewEvent<NKikimr::TEvPipeCache::TEvDeliveryProblem>(tabletId, true),
@@ -506,7 +506,7 @@ Y_UNIT_TEST(StaleDeliveryProblemIgnored) {
     UNIT_ASSERT(DispatchUntil(runtime, [&] { return forwards >= 1 && tabletId != 0; }));
     UNIT_ASSERT_VALUES_EQUAL(forwards, 1u);
 
-    runtime.Send(IEventHandle::Create(
+    runtime.Send(IEventHandle::New(
         actor.Actor,
         TActorId(),
         NActors::NewEvent<NKikimr::TEvPipeCache::TEvDeliveryProblem>(tabletId, true),
