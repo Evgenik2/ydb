@@ -119,7 +119,7 @@ Y_UNIT_TEST_SUITE(TDatabaseResolverTests) {
         TString databaseId{ "etn021us5r9rhld1vgbh" };
         auto requestIdAndDatabaseType = std::make_pair(databaseId, databaseType);
 
-        bootstrap.Send(IEventHandle::Create(bootstrap.DatabaseResolver, bootstrap.AsyncResolver,
+        bootstrap.Send(IEventHandle::New(bootstrap.DatabaseResolver, bootstrap.AsyncResolver,
             NActors::NewEvent<NFq::TEvents::TEvEndpointRequest>(
                 NYql::IDatabaseAsyncResolver::TDatabaseAuthMap({ std::make_pair(requestIdAndDatabaseType, databaseAuth) }),
                 TString("https://ydbc.ydb.cloud.yandex.net:8789/ydbc/cloud-prod"), TString("https://mdb.api.cloud.yandex.net:443"),
@@ -141,7 +141,7 @@ Y_UNIT_TEST_SUITE(TDatabaseResolverTests) {
             httpIncomingResponse->Body = responseBody;
         }
 
-        bootstrap.Send(IEventHandle::Create(
+        bootstrap.Send(IEventHandle::New(
             processorActorId, bootstrap.HttpProxy, NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpIncomingResponse>(httpOutgoingRequest->Request,
                                                        NHttp::THttpIncomingResponsePtr(httpIncomingResponse.release()), error)));
 
@@ -456,7 +456,7 @@ Y_UNIT_TEST_SUITE(TDatabaseResolverTests) {
         auto requestIdAndDatabaseType1 = std::make_pair(databaseId1, NYql::EDatabaseType::DataStreams);
         auto requestIdAndDatabaseType2 = std::make_pair(databaseId2, NYql::EDatabaseType::DataStreams);
 
-        bootstrap.Send(IEventHandle::Create(bootstrap.DatabaseResolver, bootstrap.AsyncResolver,
+        bootstrap.Send(IEventHandle::New(bootstrap.DatabaseResolver, bootstrap.AsyncResolver,
             NActors::NewEvent<NFq::TEvents::TEvEndpointRequest>(
                 NYql::IDatabaseAsyncResolver::TDatabaseAuthMap(
                     { std::make_pair(requestIdAndDatabaseType1, databaseAuth), std::make_pair(requestIdAndDatabaseType2, databaseAuth) }),
@@ -485,7 +485,7 @@ Y_UNIT_TEST_SUITE(TDatabaseResolverTests) {
         response1->Status = "404";
         response1->Body = R"({"message":"Database not found"})";
 
-        bootstrap.Send(IEventHandle::Create(
+        bootstrap.Send(IEventHandle::New(
             processorActorId, bootstrap.HttpProxy, NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpIncomingResponse>(httpOutgoingRequest1->Request,
                                                        NHttp::THttpIncomingResponsePtr(response1.release()), "")));
 
@@ -494,7 +494,7 @@ Y_UNIT_TEST_SUITE(TDatabaseResolverTests) {
         response2->Body =
             R"({"endpoint":"grpcs://ydb.serverless.yandexcloud.net:2135/?database=/ru-central1/b1g7jdjqd07qg43c4fmp/etn021us5r9rhld1vgbh"})";
 
-        bootstrap.Send(IEventHandle::Create(
+        bootstrap.Send(IEventHandle::New(
             processorActorId, bootstrap.HttpProxy, NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpIncomingResponse>(httpOutgoingRequest2->Request,
                                                        NHttp::THttpIncomingResponsePtr(response2.release()), "")));
 

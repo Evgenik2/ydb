@@ -365,7 +365,7 @@ Y_UNIT_TEST_SUITE(TopicSessionTests) {
                     shutdownQueued = true;
                     // The dispatcher and compiler can enqueue these while FatalError is still running.
                     runtime.SendAsync(new IEventHandle(topic, dispatcher, new NActors::TEvents::TEvPoisonPill()));
-                    runtime.SendAsync(IEventHandle::Create(formatHandler, compiler,
+                    runtime.SendAsync(IEventHandle::New(formatHandler, compiler,
                         NActors::NewEvent<TEvRowDispatcher::TEvPurecalcCompileResponse>(EStatusId::INTERNAL_ERROR, NYql::TIssues{}), 0,
                         request->Cookie));
                 }

@@ -95,7 +95,7 @@ public:
 
 private:
     void OnConsumerOffsetsInitialized() override {
-        TActivationContext::Send(IEventHandle::Create(ComputeActorId, TActivationContext::AsActorContext().SelfID,
+        TActivationContext::Send(IEventHandle::New(ComputeActorId, TActivationContext::AsActorContext().SelfID,
             NActors::NewEvent<IDqComputeActorAsyncInput::TEvNewAsyncInputDataArrived>(InputIndex)));
     }
 

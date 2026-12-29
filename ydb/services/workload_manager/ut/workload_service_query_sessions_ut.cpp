@@ -165,7 +165,7 @@ public:
             senderForWorkload = Register(interceptor);
         }
 
-        Send(IEventHandle::Create(WorkloadServiceId, senderForWorkload, proxyMsg, 0, ev->Cookie));
+        Send(IEventHandle::New(WorkloadServiceId, senderForWorkload, proxyMsg, 0, ev->Cookie));
     }
 
 private:
@@ -581,7 +581,7 @@ Y_UNIT_TEST_SUITE(KqpWorkloadServiceQuerySessions) {
             request->SetReportWmStateChanges(report);
             request->MutableTxControl()->mutable_begin_tx()->mutable_serializable_read_write();
             request->MutableTxControl()->set_commit_tx(true);
-            runtime.Send(IEventHandle::Create(proxy, actor, event.release(), 0, cookie));
+            runtime.Send(IEventHandle::New(proxy, actor, event.release(), 0, cookie));
         };
         auto checkState = [&](ISessionUpdater::EState state, ui64 cookie) {
             auto event = runtime.GrabEdgeEvent<TEvWmStateChanged>(sender, FUTURE_WAIT_TIMEOUT);
@@ -639,7 +639,7 @@ Y_UNIT_TEST_SUITE(KqpWorkloadServiceQuerySessions) {
         // All WM transitions precede the completed query response. A marker
         // bounds the edge queue check without waiting for an absent event.
         for (auto actor : { sender, busySender }) {
-            runtime.Send(IEventHandle::Create(actor, {}, NActors::NewEvent<TEvents::TEvWakeup>()));
+            runtime.Send(IEventHandle::New(actor, {}, NActors::NewEvent<TEvents::TEvWakeup>()));
             runtime.WaitForEdgeEvents([](TTestActorRuntimeBase&, TAutoPtr<IEventHandle>& event) {
                 UNIT_ASSERT_C(event->GetTypeRewrite() != TEvWmStateChanged::EventType, "Unexpected WM notification after query completion");
                 return event->GetTypeRewrite() == TEvents::TEvWakeup::EventType;

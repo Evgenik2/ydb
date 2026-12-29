@@ -113,7 +113,7 @@ public:
         for (ui32 i = 0; i < nodesCount; ++i) {
             nodes.push_back(i);
         }
-        Runtime.Send(NActors::IEventHandle::Create(
+        Runtime.Send(NActors::IEventHandle::New(
             Coordinator, Nameservice, NActors::NewEvent<TEvTenantNodeEnumerator::TEvLookupResult>("TenantName", std::move(nodes))));
     }
 
@@ -263,7 +263,7 @@ Y_UNIT_TEST_SUITE(CoordinatorTests) {
         UNIT_ASSERT(result1.PartitionsSize() == 3);
 
         auto event = NActors::NewEvent<NActors::TEvInterconnect::TEvNodeDisconnected>(RowDispatcher2Id.NodeId());
-        Runtime.Send(NActors::IEventHandle::Create(Coordinator, RowDispatcher2Id, event));
+        Runtime.Send(NActors::IEventHandle::New(Coordinator, RowDispatcher2Id, event));
 
         ExpectDistributionReset(ReadActor1);
 

@@ -426,7 +426,7 @@ void TStorageProxy::Handle(TEvCheckpointStorage::TEvCompleteCheckpointRequest::T
             YDB_LOG_INFO_CTX(*actorSystem, "Status updated to 'Completed', send TEvNewCheckpointSucceeded to GC",
                 {"coordinatorId", coordinatorId},
                 {"checkpointId", checkpointId});
-            actorSystem->Send(NActors::IEventHandle::Create(actorGC, selfId,
+            actorSystem->Send(NActors::IEventHandle::New(actorGC, selfId,
                 NActors::NewEvent<TEvCheckpointStorage::TEvNewCheckpointSucceeded>(sender, coordinatorId, checkpointId, type, cookie)));
         });
 }

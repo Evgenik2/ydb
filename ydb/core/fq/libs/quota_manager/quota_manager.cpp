@@ -215,7 +215,7 @@ private:
                 {"nodeIds", ToString(NodeIds)});
         }
         NActors::TActivationContext::Schedule(TDuration::Seconds(NodeIds.empty() ? 1 : 5),
-            IEventHandle::Create(NActors::GetNameserviceActorId(), SelfId(), NActors::NewEvent<NActors::TEvInterconnect::TEvListNodes>()));
+            IEventHandle::New(NActors::GetNameserviceActorId(), SelfId(), NActors::NewEvent<NActors::TEvInterconnect::TEvListNodes>()));
     }
 
     void Handle(TEvQuotaService::TQuotaGetRequest::TPtr& ev) {

@@ -58,10 +58,10 @@ private:
             .Subscribe([actorSystem = NActors::TActivationContext::ActorSystem(), senderId = ev->Sender, selfId = SelfId(), cookie = ev->Cookie](
                            const NThreading::TFuture<TNodesHealthCheckResult>& future) {
                 try {
-                    actorSystem->Send(NActors::IEventHandle::Create(
+                    actorSystem->Send(NActors::IEventHandle::New(
                         senderId, selfId, NActors::NewEvent<TEvInternalService::TEvHealthCheckResponse>(future.GetValue()), 0, cookie));
                 } catch (...) {
-                    actorSystem->Send(NActors::IEventHandle::Create(
+                    actorSystem->Send(NActors::IEventHandle::New(
                         senderId, selfId, NActors::NewEvent<TEvInternalService::TEvHealthCheckResponse>(CurrentExceptionMessage()), 0, cookie));
                 }
             });
@@ -73,10 +73,10 @@ private:
             .Subscribe([actorSystem = NActors::TActivationContext::ActorSystem(), senderId = ev->Sender, selfId = SelfId(), cookie = ev->Cookie](
                            const NThreading::TFuture<TGetTaskResult>& future) {
                 try {
-                    actorSystem->Send(NActors::IEventHandle::Create(
+                    actorSystem->Send(NActors::IEventHandle::New(
                         senderId, selfId, NActors::NewEvent<TEvInternalService::TEvGetTaskResponse>(future.GetValue()), 0, cookie));
                 } catch (...) {
-                    actorSystem->Send(NActors::IEventHandle::Create(
+                    actorSystem->Send(NActors::IEventHandle::New(
                         senderId, selfId, NActors::NewEvent<TEvInternalService::TEvGetTaskResponse>(CurrentExceptionMessage()), 0, cookie));
                 }
             });
@@ -88,10 +88,10 @@ private:
             .Subscribe([actorSystem = NActors::TActivationContext::ActorSystem(), senderId = ev->Sender, selfId = SelfId(), cookie = ev->Cookie](
                            const NThreading::TFuture<TPingTaskResult>& future) {
                 try {
-                    actorSystem->Send(NActors::IEventHandle::Create(
+                    actorSystem->Send(NActors::IEventHandle::New(
                         senderId, selfId, NActors::NewEvent<TEvInternalService::TEvPingTaskResponse>(future.GetValue()), 0, cookie));
                 } catch (...) {
-                    actorSystem->Send(NActors::IEventHandle::Create(
+                    actorSystem->Send(NActors::IEventHandle::New(
                         senderId, selfId, NActors::NewEvent<TEvInternalService::TEvPingTaskResponse>(CurrentExceptionMessage()), 0, cookie));
                 }
             });
@@ -103,10 +103,10 @@ private:
                                                                                    senderId = ev->Sender, selfId = SelfId(),
                                                                                    cookie = ev->Cookie](const auto& future) {
             try {
-                actorSystem->Send(NActors::IEventHandle::Create(
+                actorSystem->Send(NActors::IEventHandle::New(
                     senderId, selfId, NActors::NewEvent<TEvInternalService::TEvWriteResultResponse>(future.GetValue()), 0, cookie));
             } catch (...) {
-                actorSystem->Send(NActors::IEventHandle::Create(
+                actorSystem->Send(NActors::IEventHandle::New(
                     senderId, selfId, NActors::NewEvent<TEvInternalService::TEvWriteResultResponse>(CurrentExceptionMessage()), 0, cookie));
             }
         });
@@ -118,10 +118,10 @@ private:
             .Subscribe([actorSystem = NActors::TActivationContext::ActorSystem(), senderId = ev->Sender, selfId = SelfId(), cookie = ev->Cookie](
                            const NThreading::TFuture<TCreateRateLimiterResourceResult>& future) {
                 try {
-                    actorSystem->Send(NActors::IEventHandle::Create(senderId, selfId,
+                    actorSystem->Send(NActors::IEventHandle::New(senderId, selfId,
                         NActors::NewEvent<TEvInternalService::TEvCreateRateLimiterResourceResponse>(future.GetValue()), 0, cookie));
                 } catch (...) {
-                    actorSystem->Send(NActors::IEventHandle::Create(senderId, selfId,
+                    actorSystem->Send(NActors::IEventHandle::New(senderId, selfId,
                         NActors::NewEvent<TEvInternalService::TEvCreateRateLimiterResourceResponse>(CurrentExceptionMessage()), 0, cookie));
                 }
             });
@@ -133,10 +133,10 @@ private:
             .Subscribe([actorSystem = NActors::TActivationContext::ActorSystem(), senderId = ev->Sender, selfId = SelfId(), cookie = ev->Cookie](
                            const NThreading::TFuture<TDeleteRateLimiterResourceResult>& future) {
                 try {
-                    actorSystem->Send(NActors::IEventHandle::Create(senderId, selfId,
+                    actorSystem->Send(NActors::IEventHandle::New(senderId, selfId,
                         NActors::NewEvent<TEvInternalService::TEvDeleteRateLimiterResourceResponse>(future.GetValue()), 0, cookie));
                 } catch (...) {
-                    actorSystem->Send(NActors::IEventHandle::Create(senderId, selfId,
+                    actorSystem->Send(NActors::IEventHandle::New(senderId, selfId,
                         NActors::NewEvent<TEvInternalService::TEvDeleteRateLimiterResourceResponse>(CurrentExceptionMessage()), 0, cookie));
                 }
             });

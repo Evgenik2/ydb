@@ -78,9 +78,9 @@ void InitTest(NActors::TTestActorRuntime* runtime, int httpPort, int grpcPort, c
     TActorId mockActorId = runtime->Register(CreateYqlMockActor(grpcPort));
 
     runtime->Send(
-        NActors::IEventHandle::Create(httpProxyId, TActorId(), NActors::NewEvent<NHttp::TEvHttpProxy::TEvAddListeningPort>(httpPort)), 0, true);
+        NActors::IEventHandle::New(httpProxyId, TActorId(), NActors::NewEvent<NHttp::TEvHttpProxy::TEvAddListeningPort>(httpPort)), 0, true);
 
-    runtime->Send(NActors::IEventHandle::Create(httpProxyId, TActorId(),
+    runtime->Send(NActors::IEventHandle::New(httpProxyId, TActorId(),
                       NActors::NewEvent<NHttp::TEvHttpProxy::TEvRegisterHandler>("/yql-mock/abc/database", mockActorId)), 0, true);
 }
 

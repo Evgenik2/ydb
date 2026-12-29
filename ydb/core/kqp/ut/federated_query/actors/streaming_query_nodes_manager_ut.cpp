@@ -20,12 +20,12 @@ using namespace NActors;
 namespace {
 
 void InjectLookupResult(TTestActorRuntime& runtime, TActorId target, TVector<ui32> nodeIds) {
-    runtime.Send(IEventHandle::Create(
+    runtime.Send(IEventHandle::New(
         target, TActorId{}, NActors::NewEvent<NKikimr::TEvTenantNodeEnumerator::TEvLookupResult>("/Root/test", std::move(nodeIds))));
 }
 
 void InjectLookupFailure(TTestActorRuntime& runtime, TActorId target) {
-    runtime.Send(IEventHandle::Create(
+    runtime.Send(IEventHandle::New(
         target, TActorId{}, NActors::NewEvent<NKikimr::TEvTenantNodeEnumerator::TEvLookupResult>("/Root/test", /* success */ false)));
 }
 
@@ -37,7 +37,7 @@ void InjectReadyState(TTestActorRuntime& runtime, TActorId target, const TVector
             .ActorId = TActorId(nodeIds[taskId], "compute"),
         });
     }
-    runtime.Send(IEventHandle::Create(target, TActorId{}, event.Release()));
+    runtime.Send(IEventHandle::New(target, TActorId{}, event.Release()));
 }
 
 google::protobuf::RepeatedPtrField<NYql::NDqProto::TDqTask> MakeTopicSourceTasks(ui64 taskCount, ui64 topicPartitionsCount) {

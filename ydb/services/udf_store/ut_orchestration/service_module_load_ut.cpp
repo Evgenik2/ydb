@@ -162,7 +162,7 @@ Y_UNIT_TEST_SUITE(TServiceModuleLoad) {
             return TTestActorRuntime::EEventAction::PROCESS;
         });
         auto snapshot = [&](const TVector<TModuleDesc>& modules) {
-            runtime.Send(IEventHandle::Create(
+            runtime.Send(IEventHandle::New(
                              service, edge, NActors::NewEvent<NMetadata::NProvider::TEvRefreshSubscriberData>(MakeSnapshot(modules))), 0, true);
             runtime.SimulateSleep(TDuration::MilliSeconds(100));
         };

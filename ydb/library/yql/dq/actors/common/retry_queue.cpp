@@ -114,13 +114,13 @@ bool TRetryEventsQueue::Heartbeat() {
 void TRetryEventsQueue::Connect() {
     auto connectEvent = NActors::MakeEventUnique<TEvInterconnect::TEvConnectNode>();
     auto proxyId = TActivationContext::InterconnectProxy(RecipientId.NodeId());
-    TActivationContext::Send(IEventHandle::Create(proxyId, SenderId, connectEvent.release(), 0, 0));
+    TActivationContext::Send(IEventHandle::New(proxyId, SenderId, connectEvent.release(), 0, 0));
 }
 
 void TRetryEventsQueue::Unsubscribe() {
     if (Connected) {
         Connected = false;
-        TActivationContext::Send(IEventHandle::Create(
+        TActivationContext::Send(IEventHandle::New(
             TActivationContext::InterconnectProxy(RecipientId.NodeId()), SenderId, NActors::NewEvent<TEvents::TEvUnsubscribe>(), 0, 0));
     }
 }
@@ -154,7 +154,7 @@ void TRetryEventsQueue::ScheduleRetry() {
     }
 
     TActivationContext::Schedule(
-        RetryState->GetNextDelay(), IEventHandle::Create(SelfId, SelfId, NActors::NewEvent<TEvRetryQueuePrivate::TEvRetry>(EventQueueId)));
+        RetryState->GetNextDelay(), IEventHandle::New(SelfId, SelfId, NActors::NewEvent<TEvRetryQueuePrivate::TEvRetry>(EventQueueId)));
 }
 
 void TRetryEventsQueue::ScheduleHeartbeat() {
@@ -164,7 +164,7 @@ void TRetryEventsQueue::ScheduleHeartbeat() {
 
     HeartbeatScheduled = true;
     TActivationContext::Schedule(TDuration::Seconds(PING_PERIOD_SECONDS),
-        IEventHandle::Create(SelfId, SelfId, NActors::NewEvent<TEvRetryQueuePrivate::TEvEvHeartbeat>(EventQueueId)));
+        IEventHandle::New(SelfId, SelfId, NActors::NewEvent<TEvRetryQueuePrivate::TEvEvHeartbeat>(EventQueueId)));
 }
 
 TDuration TRetryEventsQueue::TRetryState::GetNextDelay() {

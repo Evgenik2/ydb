@@ -97,7 +97,7 @@ struct TQueryClassifierFixture: public NUnitTest::TBaseFixture {
         auto ev = NActors::MakeEventUnique<NKqp::TEvKqp::TEvQueryRequest>();
         ev->Record.MutableRequest()->SetTimeoutMs(30000);
         fill(*ev->Record.MutableRequest());
-        Runtime->Send(IEventHandle::Create(ProxyId, Sender, ev.release()));
+        Runtime->Send(IEventHandle::New(ProxyId, Sender, ev.release()));
         auto reply = Runtime->GrabEdgeEventRethrow<NKqp::TEvKqp::TEvQueryResponse>(Sender, TDuration::Seconds(30));
         UNIT_ASSERT(reply);
         return reply;

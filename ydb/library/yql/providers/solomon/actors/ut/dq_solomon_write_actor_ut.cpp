@@ -208,7 +208,7 @@ struct TBatchingFixture {
         auto promise = NThreading::NewPromise();
         std::exception_ptr error;
         Runtime.Send(
-            NActors::IEventHandle::Create(ComputeId, {}, NActors::NewEvent<TEvPrivate::TEvExecute>(promise, std::move(callback), error)));
+            NActors::IEventHandle::New(ComputeId, {}, NActors::NewEvent<TEvPrivate::TEvExecute>(promise, std::move(callback), error)));
         NActors::TDispatchOptions options;
         options.CustomFinalCondition = [&] {
             return promise.GetFuture().HasValue();
@@ -324,7 +324,7 @@ struct TBatchingFixture {
         const auto& request = *handle->Get<NHttp::TEvHttpProxy::TEvHttpOutgoingRequest>();
         NHttp::THttpOutgoingResponsePtr response = new NHttp::THttpOutgoingResponse(nullptr, "HTTP", "1.1", status, "Test response");
         response->SetBody(body);
-        Runtime.Send(NActors::IEventHandle::Create(handle->Sender, handle->Recipient,
+        Runtime.Send(NActors::IEventHandle::New(handle->Sender, handle->Recipient,
             NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpIncomingResponse>(request.Request, response->Reverse(request.Request))));
         Pump();
     }

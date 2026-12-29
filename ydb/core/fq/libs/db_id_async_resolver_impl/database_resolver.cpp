@@ -608,7 +608,7 @@ private:
 
             for (const auto& [request, _] : requests) {
                 TActivationContext::Send(
-                    IEventHandle::Create(HttpProxy, helper, NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpOutgoingRequest>(request)));
+                    IEventHandle::New(HttpProxy, helper, NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpOutgoingRequest>(request)));
             }
         } else {
             SendResponse(ev->Sender, std::move(ready));

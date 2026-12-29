@@ -202,7 +202,7 @@ private:   // events
                 Y_ABORT_UNLESS(result.Response);
                 auto ev = NActors::NewEvent<TEvListSplitsPart>(std::move(*result.Response));
                 ev->State = std::move(state);
-                actorSystem->Send(NActors::IEventHandle::Create(selfId, selfId, ev));
+                actorSystem->Send(NActors::IEventHandle::New(selfId, selfId, ev));
             } else {
                 SendRetryOrError(actorSystem, selfId, result.Status, std::move(state));
             }
@@ -234,7 +234,7 @@ private:   // events
                     if (result.Status.Ok()) {
                         auto ev = NActors::NewEvent<TEvReadSplitsIterator>(std::move(result.Iterator));
                         ev->State = std::move(state);
-                        actorSystem->Send(NActors::IEventHandle::Create(selfId, selfId, ev));
+                        actorSystem->Send(NActors::IEventHandle::New(selfId, selfId, ev));
                     } else {
                         SendRetryOrError(actorSystem, selfId, result.Status, state);
                     }
@@ -372,7 +372,7 @@ private:
                     Y_ABORT_UNLESS(result.Iterator, "Uninitialized iterator");
                     auto ev = NActors::NewEvent<TEvListSplitsIterator>(std::move(result.Iterator));
                     ev->State = std::move(state);
-                    actorSystem->Send(NActors::IEventHandle::Create(selfId, selfId, ev));
+                    actorSystem->Send(NActors::IEventHandle::New(selfId, selfId, ev));
                 } else {
                     SendRetryOrError(actorSystem, selfId, result.Status, std::move(state));
                 }
@@ -397,7 +397,7 @@ private:
                 if (NConnector::IsSuccess(response)) {
                     auto ev = NActors::NewEvent<TEvReadSplitsPart>(std::move(response));
                     ev->State = std::move(state);
-                    actorSystem->Send(NActors::IEventHandle::Create(selfId, selfId, ev));
+                    actorSystem->Send(NActors::IEventHandle::New(selfId, selfId, ev));
                 } else {
                     SendError(actorSystem, selfId, response.Geterror());
                 }
@@ -405,7 +405,7 @@ private:
                 YQL_CLOG(DEBUG, ProviderGeneric) << "ActorId=" << selfId << " Got EOF";
                 auto ev = NActors::NewEvent<TEvReadSplitsFinished>(std::move(result.Status));
                 ev->State = std::move(state);
-                actorSystem->Send(NActors::IEventHandle::Create(selfId, selfId, ev));
+                actorSystem->Send(NActors::IEventHandle::New(selfId, selfId, ev));
             } else {
                 SendRetryOrError(actorSystem, selfId, result.Status, std::move(state));
             }
@@ -497,7 +497,7 @@ private:
         }
         auto* ev = NActors::NewEvent<IDqAsyncLookupSource::TEvLookupResult>(std::move(state->Request), state->ResultRows, state->FullscanLimit);
         state.reset();
-        TActivationContext::ActorSystem()->Send(NActors::IEventHandle::Create(ParentId, SelfId(), ev));
+        TActivationContext::ActorSystem()->Send(NActors::IEventHandle::New(ParentId, SelfId(), ev));
     }
 
     static void SendError(NActors::TActorSystem* actorSystem, const NActors::TActorId& selfId, const NConnector::NApi::TError& error) {
@@ -512,7 +512,7 @@ private:
         if (nextRetry) {
             YQL_CLOG(WARN, ProviderGeneric) << "ActorId=" << selfId << " Got retrievable GRPC Error from Connector: " << status.ToDebugString()
                                             << ", retry scheduled in " << *nextRetry;
-            actorSystem->Schedule(*nextRetry, IEventHandle::Create(selfId, selfId, NActors::NewEvent<TEvLookupRetry>(std::move(state))));
+            actorSystem->Schedule(*nextRetry, IEventHandle::New(selfId, selfId, NActors::NewEvent<TEvLookupRetry>(std::move(state))));
             return;
         }
         SendError(actorSystem, selfId, NConnector::ErrorFromGRPCStatus(status));

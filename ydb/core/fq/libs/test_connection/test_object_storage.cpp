@@ -121,11 +121,11 @@ public:
 
 private:
     static void SendError(TActorId self, NActors::TActorSystem* as, const TString& errorMessage, const TString& requestId) {
-        as->Send(IEventHandle::Create(self, self, NActors::NewEvent<TEvPrivate::TEvDiscoveryResponse>(errorMessage, requestId), 0));
+        as->Send(IEventHandle::New(self, self, NActors::NewEvent<TEvPrivate::TEvDiscoveryResponse>(errorMessage, requestId), 0));
     }
 
     static void SendOk(TActorId self, NActors::TActorSystem* as, const TString& requestId) {
-        as->Send(IEventHandle::Create(self, self, NActors::NewEvent<TEvPrivate::TEvDiscoveryResponse>(requestId), 0));
+        as->Send(IEventHandle::New(self, self, NActors::NewEvent<TEvPrivate::TEvDiscoveryResponse>(requestId), 0));
     }
 
     static void DiscoveryCallback(NYql::IHTTPGateway::TResult&& result, TActorId self, const TString& requestId, NActors::TActorSystem* as) {

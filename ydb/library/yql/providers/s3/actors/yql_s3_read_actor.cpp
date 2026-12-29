@@ -245,17 +245,17 @@ struct TRetryStuff {
 
 void OnDownloadStart(TActorSystem* actorSystem, const TActorId& self, const TActorId& parent, CURLcode curlResponseCode, long httpResponseCode) {
     actorSystem->Send(
-        IEventHandle::Create(self, parent, NActors::NewEvent<TEvS3Provider::TEvDownloadStart>(curlResponseCode, httpResponseCode)));
+        IEventHandle::New(self, parent, NActors::NewEvent<TEvS3Provider::TEvDownloadStart>(curlResponseCode, httpResponseCode)));
 }
 
 void OnNewData(TActorSystem* actorSystem, const TActorId& self, const TActorId& parent, IHTTPGateway::TCountedContent&& data) {
-    actorSystem->Send(IEventHandle::Create(self, parent, NActors::NewEvent<TEvS3Provider::TEvDownloadData>(std::move(data))));
+    actorSystem->Send(IEventHandle::New(self, parent, NActors::NewEvent<TEvS3Provider::TEvDownloadData>(std::move(data))));
 }
 
 void OnDownloadFinished(
     TActorSystem* actorSystem, const TActorId& self, const TActorId& parent, size_t pathIndex, CURLcode curlResponseCode, TIssues issues) {
     actorSystem->Send(
-        IEventHandle::Create(self, parent, NActors::NewEvent<TEvS3Provider::TEvDownloadFinish>(pathIndex, curlResponseCode, std::move(issues))));
+        IEventHandle::New(self, parent, NActors::NewEvent<TEvS3Provider::TEvDownloadFinish>(pathIndex, curlResponseCode, std::move(issues))));
 }
 
 void DownloadStart(const TRetryStuff::TPtr& retryStuff, TActorSystem* actorSystem, const TActorId& self, const TActorId& parent,
@@ -684,7 +684,7 @@ public:
     static void OnResult(
         TActorSystem* actorSystem, TActorId selfId, TEvS3Provider::TReadRange range, ui64 cookie, IHTTPGateway::TResult&& result) {
         if (result.Issues) {
-            actorSystem->Send(IEventHandle::Create(
+            actorSystem->Send(IEventHandle::New(
                 selfId, TActorId{}, NActors::NewEvent<TEvS3Provider::TEvReadResult2>(range, std::move(result.Issues)), 0, cookie));
         } else if (const auto httpCode = result.Content.HttpResponseCode; httpCode < 200 || httpCode >= 300) {
             const TString response = result.Content.Extract();
@@ -694,10 +694,10 @@ public:
                 message = response;
             }
             SubstGlobal(message, '\r', ' ');
-            actorSystem->Send(IEventHandle::Create(selfId, TActorId{},
+            actorSystem->Send(IEventHandle::New(selfId, TActorId{},
                 NActors::NewEvent<TEvS3Provider::TEvReadResult2>(range, BuildIssues(httpCode, s3ErrorCode, message)), 0, cookie));
         } else {
-            actorSystem->Send(IEventHandle::Create(
+            actorSystem->Send(IEventHandle::New(
                 selfId, TActorId{}, NActors::NewEvent<TEvS3Provider::TEvReadResult2>(range, std::move(result.Content)), 0, cookie));
         }
     }
@@ -1348,7 +1348,7 @@ public:
             // Serialize installing the new cancel hook with cancellation in the reader's mailbox.
             // Through the activation context, like TActorCoroImpl::Schedule: the coroutine runs on the actor thread.
             TActivationContext::Schedule(*RetryStuff->NextRetryDelay,
-                IEventHandle::Create(SelfActorId, SelfActorId,
+                IEventHandle::New(SelfActorId, SelfActorId,
                     NActors::NewEvent<TEvS3Provider::TEvRetryEventFunc>(std::bind(&DownloadStart, RetryStuff, GetActorSystem(), SelfActorId,
                         ParentActorId, PathIndex, HttpInflightSize, std::move(retryContext)))));
             if (!InputBuffer.empty()) {

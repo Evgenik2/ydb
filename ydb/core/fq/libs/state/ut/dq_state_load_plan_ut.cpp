@@ -2952,7 +2952,7 @@ void CheckResolver(
             response->States.push_back(std::move(old.States.at(taskId)));
         }
 
-        runtime.Send(NActors::IEventHandle::Create(resolver, storage, response.release(), 0, request->Cookie));
+        runtime.Send(NActors::IEventHandle::New(resolver, storage, response.release(), 0, request->Cookie));
     }
 
     auto result = runtime.GrabEdgeEvent<TEvCheckpointCoordinator::TEvPrepareStateLoadPlanResult>(owner);
@@ -3052,7 +3052,7 @@ void CheckFederatedResolver(
             response->States.push_back(std::move(old.States.at(taskId)));
         }
 
-        runtime.Send(NActors::IEventHandle::Create(resolver, storage, response.release(), 0, request->Cookie));
+        runtime.Send(NActors::IEventHandle::New(resolver, storage, response.release(), 0, request->Cookie));
     }
 
     const auto result = runtime.GrabEdgeEvent<TEvCheckpointCoordinator::TEvPrepareStateLoadPlanResult>(owner);
@@ -3227,7 +3227,7 @@ void CheckOffsetPreparationWithPqProvider(bool force, ui32 failure, bool fallbac
         response->States.push_back(old.States.at(id));
     }
 
-    runtime.Send(NActors::IEventHandle::Create(resolver, storage, response.release(), 0, request->Cookie));
+    runtime.Send(NActors::IEventHandle::New(resolver, storage, response.release(), 0, request->Cookie));
     const auto result = runtime.GrabEdgeEvent<TEvCheckpointCoordinator::TEvPrepareStateLoadPlanResult>(owner);
     UNIT_ASSERT_VALUES_EQUAL(result->Cookie, 45);
     UNIT_ASSERT_VALUES_EQUAL_C(result->Get()->Result, force || (!failure && !fallback), result->Get()->Issues.ToString());
@@ -3350,7 +3350,7 @@ void CheckOffsetResolver(const TString& previousConsumer, const TString& targetC
             response->States.clear();
         }
 
-        runtime.Send(NActors::IEventHandle::Create(resolver, storage, response.release(), 0, request->Cookie));
+        runtime.Send(NActors::IEventHandle::New(resolver, storage, response.release(), 0, request->Cookie));
     }
 
     if (cancel) {
@@ -3362,10 +3362,10 @@ void CheckOffsetResolver(const TString& previousConsumer, const TString& targetC
         // Repeated poison must not call PassAway twice during coroutine cancellation.
         runtime.Send(new NActors::IEventHandle(resolver, owner, new NActors::TEvents::TEvPoison));
         runtime.Send(new NActors::IEventHandle(resolver, owner, new NActors::TEvents::TEvPoison));
-        runtime.Send(NActors::IEventHandle::Create(owner, owner, NActors::NewEvent<NActors::TEvents::TEvWakeup>()));
+        runtime.Send(NActors::IEventHandle::New(owner, owner, NActors::NewEvent<NActors::TEvents::TEvWakeup>()));
         runtime.GrabEdgeEvent<NActors::TEvents::TEvWakeup>(owner);
         provider->Pending.SetValue(NYql::TIssues{});   // Late callback after cancellation is harmless.
-        runtime.Send(NActors::IEventHandle::Create(owner, owner, NActors::NewEvent<NActors::TEvents::TEvWakeup>()));
+        runtime.Send(NActors::IEventHandle::New(owner, owner, NActors::NewEvent<NActors::TEvents::TEvWakeup>()));
         runtime.GrabEdgeEvent<NActors::TEvents::TEvWakeup>(owner);
         return;
     }
@@ -3456,7 +3456,7 @@ Y_UNIT_TEST_SUITE(TStreamingOffsetRecoveryResolver) {
         UNIT_ASSERT_VALUES_EQUAL(request->Get()->TaskIds, (std::vector<ui64>{ 1 }));
         auto response = NActors::MakeEventUnique<TEvDqCompute::TEvGetTaskStateResult>(settings.Checkpoint, NYql::TIssues{}, 2);
         response->States.push_back(old.States.at(1));
-        runtime.Send(NActors::IEventHandle::Create(resolver, storage, response.release(), 0, request->Cookie));
+        runtime.Send(NActors::IEventHandle::New(resolver, storage, response.release(), 0, request->Cookie));
         const auto result = runtime.GrabEdgeEvent<TEvCheckpointCoordinator::TEvPrepareStateLoadPlanResult>(owner);
         UNIT_ASSERT_VALUES_EQUAL(result->Cookie, 77);
         UNIT_ASSERT_C(result->Get()->Result, result->Get()->Issues.ToString());

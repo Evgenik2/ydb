@@ -285,7 +285,7 @@ private:
             })
             .Subscribe([system = ActorContext().ActorSystem(), self = SelfId(), cookie](const auto& result) {
                 system->Send(
-                    NActors::IEventHandle::Create(self, {}, NActors::NewEvent<TEvPrivate::TEvSourcesPrepared>(result), /* flags */ 0, cookie));
+                    NActors::IEventHandle::New(self, {}, NActors::NewEvent<TEvPrivate::TEvSourcesPrepared>(result), /* flags */ 0, cookie));
             });
 
         const auto ev = co_await NActors::ActorWaitForEvent<TEvPrivate::TEvSourcesPrepared>(cookie);

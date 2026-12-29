@@ -464,7 +464,7 @@ void TActorCoordinator::Handle(NActors::TEvents::TEvUndelivered::TPtr& ev) {
             {"logPrefix", LogPrefix},
             {"reason", ev->Get()->Reason});
         NActors::TActivationContext::Schedule(
-            NodesManagerRetryPeriod, IEventHandle::Create(NodesManagerId, SelfId(),
+            NodesManagerRetryPeriod, IEventHandle::New(NodesManagerId, SelfId(),
                                          NActors::NewEvent<NFq::TEvNodesManager::TEvGetNodesRequest>(), IEventHandle::FlagTrackDelivery));
         return;
     }

@@ -538,7 +538,7 @@ private:
             FederatedQuery::CreateConnectionRequest proto;
             *proto.mutable_content() = connection.second.content();
             auto request = IEventHandle::Downcast<TEvControlPlaneProxy::TEvCreateConnectionRequest>(
-                IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvControlPlaneProxy::TEvCreateConnectionRequest>(TString{}, proto,
+                IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvControlPlaneProxy::TEvCreateConnectionRequest>(TString{}, proto,
                                                              TString{}, TString{}, TVector<TString>{})));
 
             request.Get()->Get()->YDBClient = Client;
@@ -557,7 +557,7 @@ private:
         for (const auto& binding : Bindings) {
             FederatedQuery::CreateBindingRequest proto;
             *proto.mutable_content() = binding.second.content();
-            auto request = IEventHandle::Downcast<TEvControlPlaneProxy::TEvCreateBindingRequest>(IEventHandle::Create(SelfId(), SelfId(),
+            auto request = IEventHandle::Downcast<TEvControlPlaneProxy::TEvCreateBindingRequest>(IEventHandle::New(SelfId(), SelfId(),
                 NActors::NewEvent<TEvControlPlaneProxy::TEvCreateBindingRequest>(TString{}, proto, TString{}, TString{}, TVector<TString>{})));
 
             request.Get()->Get()->YDBClient = Client;

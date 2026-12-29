@@ -641,7 +641,7 @@ Y_UNIT_TEST_SUITE(TRetryEventsQueueTest) {
     Y_UNIT_TEST(SendDisconnectAfterPoisonPill) {
         TRuntime runtime;
 
-        runtime.Runtime.Send(IEventHandle::Create(runtime.ClientActorId, runtime.ClientEdgeActorId, NActors::NewEvent<TEvPrivate::TEvSend>()));
+        runtime.Runtime.Send(IEventHandle::New(runtime.ClientActorId, runtime.ClientEdgeActorId, NActors::NewEvent<TEvPrivate::TEvSend>()));
 
         TEvDqCompute::TEvInjectCheckpoint::TPtr event =
             runtime.Runtime.GrabEdgeEvent<TEvDqCompute::TEvInjectCheckpoint>(runtime.ServerEdgeActorId);

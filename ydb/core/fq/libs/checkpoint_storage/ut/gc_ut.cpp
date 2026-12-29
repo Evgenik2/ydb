@@ -204,7 +204,7 @@ class TGcTestBase: public NUnitTest::TTestBase {
         auto request =
             NActors::MakeEventUnique<TEvCheckpointStorage::TEvNewCheckpointSucceeded>(sender, coordinator, checkpointUpperBound, type, 0);
 
-        GetRuntime()->Send(IEventHandle::Create(ActorGC, sender, request.release()));
+        GetRuntime()->Send(IEventHandle::New(ActorGC, sender, request.release()));
     }
 
     size_t CountGraphDescriptions() {

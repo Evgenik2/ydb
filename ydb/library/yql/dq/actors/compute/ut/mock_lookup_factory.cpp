@@ -146,14 +146,14 @@ private:
         }
         auto ev = NActors::NewEvent<IDqAsyncLookupSource::TEvLookupResult>(Request);
         Request.reset();
-        TActivationContext::ActorSystem()->Send(NActors::IEventHandle::Create(ParentId, SelfId(), ev));
+        TActivationContext::ActorSystem()->Send(NActors::IEventHandle::New(ParentId, SelfId(), ev));
     }
 
     void SendError() {
         auto actorSystem = TActivationContext::ActorSystem();
         TIssues issues;
         issues.AddIssue(TString("User touched mousetrap"));
-        actorSystem->Send(NActors::IEventHandle::Create(ParentId, SelfId(),
+        actorSystem->Send(NActors::IEventHandle::New(ParentId, SelfId(),
             NActors::NewEvent<IDqComputeActorAsyncInput::TEvAsyncInputError>(
                     -1,
                     issues,

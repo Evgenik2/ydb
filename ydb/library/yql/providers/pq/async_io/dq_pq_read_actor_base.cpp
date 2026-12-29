@@ -302,7 +302,7 @@ void TPqReadState::InitConsumerOffsets(const NActors::TActorId& selfId,
     auto complete = [this](TIssues issues) {
         if (!issues.Empty()) {
             ConsumerOffsetsRewindFailed = true;
-            NActors::TActivationContext::Send(NActors::IEventHandle::Create(ComputeActorId, NActors::TActivationContext::AsActorContext().SelfID,
+            NActors::TActivationContext::Send(NActors::IEventHandle::New(ComputeActorId, NActors::TActivationContext::AsActorContext().SelfID,
                 NActors::NewEvent<IDqComputeActorAsyncInput::TEvAsyncInputError>(
                     InputIndex, std::move(issues), NDqProto::StatusIds::EXTERNAL_ERROR)));
             StopConsumerOffsetInitialization();

@@ -349,14 +349,14 @@ public:
     }
 
     void SendToWork(const TActorId& actorId, IEventBase* event) {
-        Runtime.Send(IEventHandle::Create(actorId, FakeActorId, event));
+        Runtime.Send(IEventHandle::New(actorId, FakeActorId, event));
     }
 
 private:
     void Execute(TCallback callback) {
         std::exception_ptr exception;
         auto promise = NThreading::NewPromise();
-        Runtime.Send(IEventHandle::Create(
+        Runtime.Send(IEventHandle::New(
             FakeActorId, Runtime.AllocateEdgeActor(), NActors::NewEvent<TEvPrivate::TEvExecute>(promise, callback, exception)));
         TDispatchOptions options;
         options.CustomFinalCondition = [&] {
