@@ -1613,7 +1613,7 @@ private:
 
     void SendResponseAndDie(const TMiniKQLCompileResult& result, THashMap<TString, ui64> &&resolveCookies, const TActorContext& ctx) {
         ctx.Send(
-            IEventHandle::Create(
+            IEventHandle::New(
                 ResponseTo,
                 ctx.SelfID,
                 NActors::NewEvent<TMiniKQLCompileActorEvents::TEvCompileResult>(result, std::move(resolveCookies))

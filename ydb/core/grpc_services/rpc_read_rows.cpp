@@ -356,7 +356,7 @@ public:
         }
 
         auto clientTimeout = Request->GetDeadline() - ctx.Now();
-        TimeoutTimerActorId = CreateLongTimer(ctx, std::min(clientTimeout, DEFAULT_TIMEOUT), IEventHandle::Create(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>()));
+        TimeoutTimerActorId = CreateLongTimer(ctx, std::min(clientTimeout, DEFAULT_TIMEOUT), IEventHandle::New(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>()));
         Become(&TThis::MainState);
 
         YDB_LOG_DEBUG("TReadRowsRPC bootstrapped");

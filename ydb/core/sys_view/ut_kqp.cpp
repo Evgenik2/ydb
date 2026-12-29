@@ -80,7 +80,7 @@ THolder<NKqp::TEvKqp::TEvQueryRequest> MakeStreamQueryRequest(const NActors::TAc
 void SendKqpQueryRequest(TTestActorRuntime& runtime, const NActors::TActorId& sender,
     THolder<NKqp::TEvKqp::TEvQueryRequest> request)
 {
-    runtime.Send(NActors::IEventHandle::Create(NKqp::MakeKqpProxyID(runtime.GetNodeId()), sender, request.Release()),
+    runtime.Send(NActors::IEventHandle::New(NKqp::MakeKqpProxyID(runtime.GetNodeId()), sender, request.Release()),
         0, true);
 }
 
@@ -654,7 +654,7 @@ Y_UNIT_TEST_SUITE(SystemView) {
             stats->QueryStats.SetEndTimeMs(endTimeUs / 1000);
 
             auto serviceId = MakeSysViewServiceID(runtime->GetNodeId(nodeIdx));
-            runtime->Send(IEventHandle::Create(serviceId, TActorId(), stats.release()), nodeIdx);
+            runtime->Send(IEventHandle::New(serviceId, TActorId(), stats.release()), nodeIdx);
         };
 
         makeQueryEvent(tenant1Node0, buckets[0], "a", 100);

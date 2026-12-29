@@ -164,7 +164,7 @@ Y_UNIT_TEST_SUITE(TServiceControlServiceTest) {
         auto request = NActors::MakeEventUnique<TEvents::TEvSetupDelegationRequest>();
         request->Deadline = TMonotonic::Now();
         UNIT_ASSERT_LT(runtime.GetActorSystem(0)->Monotonic(), request->Deadline);
-        runtime.Send(IEventHandle::Create(service, sender, request.release()));
+        runtime.Send(IEventHandle::New(service, sender, request.release()));
 
         auto result = runtime.GrabEdgeEvent<TEvents::TEvSetupDelegationResponse>(sender);
         UNIT_ASSERT_VALUES_EQUAL(result->Get()->Status.GRpcStatusCode, grpc::StatusCode::DEADLINE_EXCEEDED);
@@ -212,7 +212,7 @@ Y_UNIT_TEST_SUITE(TServiceControlServiceTest) {
             request->Request.mutable_referrer()->set_id("ref-1");
             request->Request.mutable_referrer()->set_type("ydb.secret");
             request->Request.set_on_behalf_of_subject_id("user-1");
-            f.Runtime->Send(IEventHandle::Create(serviceControlId, f.Sender, request.release()));
+            f.Runtime->Send(IEventHandle::New(serviceControlId, f.Sender, request.release()));
             auto result = f.Runtime->GrabEdgeEvent<NCloud::TEvServiceControlService::TEvSetupDelegationResponse>(handle);
             UNIT_ASSERT(result);
             UNIT_ASSERT_C(result->Status.Ok(), result->Status.Msg);
@@ -232,7 +232,7 @@ Y_UNIT_TEST_SUITE(TServiceControlServiceTest) {
             request->Token = "wrong-token";
             request->Deadline = TMonotonic::Now() + TDuration::Minutes(1);
             request->Request.set_service_id("ydb");
-            f.Runtime->Send(IEventHandle::Create(serviceControlId, f.Sender, request.release()));
+            f.Runtime->Send(IEventHandle::New(serviceControlId, f.Sender, request.release()));
             auto result = f.Runtime->GrabEdgeEvent<NCloud::TEvServiceControlService::TEvRevokeDelegationResponse>(handle);
             UNIT_ASSERT(result);
             UNIT_ASSERT(!result->Status.Ok());
@@ -246,7 +246,7 @@ Y_UNIT_TEST_SUITE(TServiceControlServiceTest) {
             request->Request.set_service_id("ydb");
             request->Request.set_target_service_account_id("sa-1");
             request->Request.mutable_referrer()->set_id("ref-1");
-            f.Runtime->Send(IEventHandle::Create(serviceControlId, f.Sender, request.release()));
+            f.Runtime->Send(IEventHandle::New(serviceControlId, f.Sender, request.release()));
             auto result = f.Runtime->GrabEdgeEvent<NCloud::TEvServiceControlService::TEvRevokeDelegationResponse>(handle);
             UNIT_ASSERT(result);
             UNIT_ASSERT_C(result->Status.Ok(), result->Status.Msg);

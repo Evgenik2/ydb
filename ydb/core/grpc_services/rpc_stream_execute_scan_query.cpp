@@ -409,7 +409,7 @@ private:
             {"selfId", this->SelfId()},
             {"timeout", timeout});
 
-        auto *ev = IEventHandle::Create(this->SelfId(), this->SelfId(), NActors::NewEvent<TEvents::TEvWakeup>(EWakeupTag::TimeoutTag));
+        auto *ev = IEventHandle::New(this->SelfId(), this->SelfId(), NActors::NewEvent<TEvents::TEvWakeup>(EWakeupTag::TimeoutTag));
         TimeoutTimerCookieHolder_.Reset(ISchedulerCookie::Make2Way());
         CreateLongTimer(ctx, timeout, ev, 0, TimeoutTimerCookieHolder_.Get());
     }

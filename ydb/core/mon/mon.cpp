@@ -240,7 +240,7 @@ IEventHandle* GetRequestAuthAndCheckHandle(
             {"database", database});
     }
 
-    return NActors::IEventHandle::Create(
+    return NActors::IEventHandle::New(
         NGRpcService::CreateGRpcRequestProxyId(),
         owner,
         NActors::NewEvent<NKikimr::NGRpcService::TEvHttpRequestAuthAndCheck>(

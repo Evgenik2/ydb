@@ -142,7 +142,7 @@ public:
                 TEvSysView::TEvGetIntervalMetricsRequest::EventType,
                 TEvents::TEvUndelivered::Disconnected);
         }
-        Runtime.Send(IEventHandle::Create(request->Sender, NodeEdges.at(node),
+        Runtime.Send(IEventHandle::New(request->Sender, NodeEdges.at(node),
             failure.Release(), 0, request->Cookie));
     }
 
@@ -424,7 +424,7 @@ Y_UNIT_TEST_SUITE(TDbCountersProcessorTest) {
         auto navigate = env.Runtime.GrabEdgeEvent<TEvTxProxySchemeCache::TEvNavigateKeySet>(env.Edge, TDuration::Seconds(1));
         UNIT_ASSERT(navigate);
         navigate->Get()->Request->ResultSet.back().Status = NSchemeCache::TSchemeCacheNavigate::EStatus::Ok;
-        env.Runtime.Send(IEventHandle::Create(env.Processor, env.Edge,
+        env.Runtime.Send(IEventHandle::New(env.Processor, env.Edge,
             NActors::NewEvent<TEvTxProxySchemeCache::TEvNavigateKeySetResult>(navigate->Get()->Request)));
 
         // Followers come first, so a plain walk of the services map would apply TABLETS first

@@ -243,7 +243,7 @@ Y_UNIT_TEST_SUITE(Metering) {
             auto classifierUpdateRequest = NActors::MakeEventUnique<NNetClassifier::TEvNetClassifier::TEvClassifierUpdate>();
             classifierUpdateRequest->Classifier = classifier;
             classifierUpdateRequest->NetDataUpdateTimestamp = TInstant::Now();
-            runtime->Send(IEventHandle::Create(
+            runtime->Send(IEventHandle::New(
                 MakeSqsMeteringServiceID(), runtime->AllocateEdgeActor(), classifierUpdateRequest.release()
             ));
         }
@@ -323,7 +323,7 @@ Y_UNIT_TEST_SUITE(Metering) {
             auto classifierUpdateRequest = NActors::MakeEventUnique<NNetClassifier::TEvNetClassifier::TEvClassifierUpdate>();
             classifierUpdateRequest->Classifier = classifier;
             classifierUpdateRequest->NetDataUpdateTimestamp = TInstant::Now();
-            runtime->Send(IEventHandle::Create(
+            runtime->Send(IEventHandle::New(
                 MakeSqsMeteringServiceID(), runtime->AllocateEdgeActor(), classifierUpdateRequest.release()
             ));
         }

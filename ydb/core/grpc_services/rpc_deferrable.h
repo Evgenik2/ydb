@@ -72,13 +72,13 @@ public:
 
         if (OperationTimeout_) {
             OperationTimeoutTimer = CreateLongTimer(ctx, OperationTimeout_,
-                IEventHandle::Create(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>(WakeupTagTimeout)),
+                IEventHandle::New(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>(WakeupTagTimeout)),
                 AppData(ctx)->UserPoolId);
         }
 
         if (HasCancel_ && CancelAfter_) {
             CancelAfterTimer = CreateLongTimer(ctx, CancelAfter_,
-                IEventHandle::Create(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>(WakeupTagCancel)),
+                IEventHandle::New(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>(WakeupTagCancel)),
                 AppData(ctx)->UserPoolId);
         }
 

@@ -574,7 +574,7 @@ private:
             timer = {};
         }
 
-        auto *ev = IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvents::TEvWakeup>(tag));
+        auto *ev = IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvents::TEvWakeup>(tag));
         timer = CreateLongTimer(timeout, ev);
     }
 

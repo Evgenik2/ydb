@@ -480,7 +480,7 @@ THttpAuthCheckResponse RunAuthAndCheck(
         "192.168.0.101",
         "http-auth-check-request-id");
 
-    auto request = IEventHandle::Downcast<NGRpcService::TEvHttpRequestAuthAndCheck>(IEventHandle::Create(
+    auto request = IEventHandle::Downcast<NGRpcService::TEvHttpRequestAuthAndCheck>(IEventHandle::New(
         NGRpcService::CreateGRpcRequestProxyId(),
         setup.FakeMonActor,
         ev.release(),
@@ -558,7 +558,7 @@ void CheckResourceDatabaseResolution(
             entry.Status = status;
             entry.Path = SplitPath("/Root/shared");
             navigate->ErrorCount = status == NSchemeCache::TSchemeCacheNavigate::EStatus::Ok ? 0 : 1;
-            runtime->Send(IEventHandle::Create(ev->Sender, ev->Recipient,
+            runtime->Send(IEventHandle::New(ev->Sender, ev->Recipient,
                 NActors::NewEvent<TEvTxProxySchemeCache::TEvNavigateKeySetResult>(navigate), 0, ev->Cookie));
             ev.Reset();
         });

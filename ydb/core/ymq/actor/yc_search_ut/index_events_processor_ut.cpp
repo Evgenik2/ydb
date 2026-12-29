@@ -249,7 +249,7 @@ private:
             auto initialCount = Processor->GetReindexCount();
             DispatchOpts.CustomFinalCondition = [initialCount, processor = Processor]() { return processor->GetReindexCount() > initialCount; };
             if (!initialCount) {
-                auto handle = IEventHandle::Create(ProcessorId, TActorId(), NActors::NewEvent<TEvWakeup>());
+                auto handle = IEventHandle::New(ProcessorId, TActorId(), NActors::NewEvent<TEvWakeup>());
                 Parent->Server->GetRuntime()->Send(handle);
             }
             Parent->Server->GetRuntime()->DispatchEvents(DispatchOpts, TDuration::Minutes(1));

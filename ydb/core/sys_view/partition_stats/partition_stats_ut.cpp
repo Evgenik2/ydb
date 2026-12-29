@@ -41,7 +41,7 @@ Y_UNIT_TEST_SUITE(PartitionStats) {
                 auto setPartitioning = NActors::MakeEventUnique<TEvSysView::TEvSetPartitioning>(domainKey, id, "");
                 setPartitioning->ShardIndices.push_back(TShardIdx(ownerId * 3 + pathId, 0));
                 setPartitioning->ShardIndices.push_back(TShardIdx(ownerId * 3 + pathId, 1));
-                runtime.Send(IEventHandle::Create(collectorId, TActorId(), setPartitioning.release()));
+                runtime.Send(IEventHandle::New(collectorId, TActorId(), setPartitioning.release()));
             }
         }
 
@@ -235,13 +235,13 @@ Y_UNIT_TEST_SUITE(PartitionStats) {
         auto laggingShard = TShardIdx(schemeShardId, 0);
         auto upToDateShard = TShardIdx(schemeShardId, 1);
 
-        runtime.Send(IEventHandle::Create(collectorId, TActorId(),
+        runtime.Send(IEventHandle::New(collectorId, TActorId(),
             NActors::NewEvent<TEvSysView::TEvInitPartitionStatsCollector>(domainKey, 1)));
 
         auto setPartitioning = NActors::MakeEventUnique<TEvSysView::TEvSetPartitioning>(domainKey, pathId, "/Root/Table");
         setPartitioning->ShardIndices.push_back(laggingShard);
         setPartitioning->ShardIndices.push_back(upToDateShard);
-        runtime.Send(IEventHandle::Create(collectorId, TActorId(), setPartitioning.release()));
+        runtime.Send(IEventHandle::New(collectorId, TActorId(), setPartitioning.release()));
 
         auto sendStats = [&](TShardIdx shardIdx, ui64 tabletId, ui32 followerId, double cpuCores, ui64 dataSize) {
             auto ev = NActors::MakeEventUnique<TEvSysView::TEvSendPartitionStats>(domainKey, pathId, shardIdx);
@@ -252,7 +252,7 @@ Y_UNIT_TEST_SUITE(PartitionStats) {
             ev->Stats.SetDataSize(dataSize);
             ev->Stats.SetRowCount(dataSize);
             ev->Stats.SetIndexSize(dataSize);
-            runtime.Send(IEventHandle::Create(collectorId, TActorId(), ev.release()));
+            runtime.Send(IEventHandle::New(collectorId, TActorId(), ev.release()));
         };
 
         const ui64 laggingTabletId = 100;

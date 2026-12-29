@@ -386,7 +386,7 @@ static void WaitForDropDatabaseAccess(TTestActorRuntime& runtime, const TString&
         entry.SyncVersion = true;
         entry.ShowPrivatePath = true;
 
-        runtime.Send(IEventHandle::Create(MakeSchemeCacheID(), sender,
+        runtime.Send(IEventHandle::New(MakeSchemeCacheID(), sender,
             NActors::NewEvent<TEvTxProxySchemeCache::TEvNavigateKeySet>(std::move(request))));
         auto ev = runtime.GrabEdgeEvent<TEvTxProxySchemeCache::TEvNavigateKeySetResult>(
             sender, deadline - TInstant::Now());

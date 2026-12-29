@@ -16,7 +16,7 @@ Y_UNIT_TEST_SUITE(MetaCapabilities) {
         auto capabilities = runtime.Register(new NMVP::THandlerActorMetaCapabilities(capabilitiesRegistry));
         auto request = BuildHttpRequest("/capabilities");
 
-        runtime.Send(NActors::IEventHandle::Create(
+        runtime.Send(NActors::IEventHandle::New(
             capabilities,
             sender,
             NActors::NewEvent<NHttp::TEvHttpProxy::TEvHttpIncomingRequest>(request)

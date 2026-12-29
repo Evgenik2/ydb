@@ -2443,7 +2443,7 @@ Y_UNIT_TEST_SUITE(TFlatTest) {
 
         for (auto tabletId : xrange(72075186224037888, 72075186224037893)) {
             cleverServer.GetRuntime()->Send(
-                IEventHandle::Create(MakeTabletResolverID(), TActorId(),
+                IEventHandle::New(MakeTabletResolverID(), TActorId(),
                     NActors::NewEvent<TEvTabletResolver::TEvTabletProblem>(tabletId, TActorId())
                 ));
         }

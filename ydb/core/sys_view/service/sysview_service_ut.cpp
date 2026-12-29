@@ -132,7 +132,7 @@ namespace NKikimr {
                                                             NKikimrSysView::EDbCountersService service)
             {
                 auto stub = MakeIntrusive<TStubDetailedCounters>();
-                runtime.Send(IEventHandle::Create(serviceId, runtime.AllocateEdgeActor(),
+                runtime.Send(IEventHandle::New(serviceId, runtime.AllocateEdgeActor(),
                     NActors::NewEvent<TEvSysView::TEvRegisterDbDetailedCounters>(Database, service, stub)), 0, true);
                 return stub;
             }
@@ -140,7 +140,7 @@ namespace NKikimr {
             void UnregisterRole(TTestBasicRuntime& runtime, const TActorId& serviceId,
                                 NKikimrSysView::EDbCountersService service)
             {
-                runtime.Send(IEventHandle::Create(serviceId, runtime.AllocateEdgeActor(),
+                runtime.Send(IEventHandle::New(serviceId, runtime.AllocateEdgeActor(),
                     NActors::NewEvent<TEvSysView::TEvUnregisterDbDetailedCounters>(Database, service)), 0, true);
             }
 
@@ -301,7 +301,7 @@ namespace NKikimr {
                 runtime.GetAppData().DomainsInfo->AddDomain(TDomainsInfo::TDomain::ConstructEmptyDomain("Root").Release());
 
                 for (auto service : {NKikimrSysView::TABLETS, NKikimrSysView::TABLETS_FOLLOWERS}) {
-                    runtime.Send(IEventHandle::Create(serviceId, runtime.AllocateEdgeActor(),
+                    runtime.Send(IEventHandle::New(serviceId, runtime.AllocateEdgeActor(),
                         NActors::NewEvent<TEvSysView::TEvRegisterDbCounters>(service, TPathId(1, 2), MakeIntrusive<TStubDbCounters>())),
                         0, true);
                 }
