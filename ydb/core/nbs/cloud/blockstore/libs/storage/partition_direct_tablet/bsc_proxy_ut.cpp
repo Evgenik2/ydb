@@ -100,7 +100,7 @@ public:
     void SendAllocate(ui64 cookie)
     {
         const ui32 before = SendCount;
-        Runtime.Send(IEventHandle::Create(
+        Runtime.Send(IEventHandle::New(
             Proxy,
             Edge,
             NActors::NewEvent<TBscProxy::TEvSend>(THolder<IEventBase>(
@@ -122,7 +122,7 @@ public:
     void SendAllocateWhileInFlight(ui64 cookie)
     {
         const ui32 before = SendCount;
-        Runtime.Send(IEventHandle::Create(
+        Runtime.Send(IEventHandle::New(
             Proxy,
             Edge,
             NActors::NewEvent<TBscProxy::TEvSend>(THolder<IEventBase>(
@@ -153,7 +153,7 @@ public:
 
     void InjectConnect(TActorId clientId, NKikimrProto::EReplyStatus status)
     {
-        Runtime.Send(IEventHandle::Create(
+        Runtime.Send(IEventHandle::New(
             Proxy,
             Edge,
             NActors::NewEvent<TEvTabletPipe::TEvClientConnected>(
@@ -168,7 +168,7 @@ public:
 
     void InjectDestroy(TActorId clientId)
     {
-        Runtime.Send(IEventHandle::Create(
+        Runtime.Send(IEventHandle::New(
             Proxy,
             Edge,
             NActors::NewEvent<TEvTabletPipe::TEvClientDestroyed>(

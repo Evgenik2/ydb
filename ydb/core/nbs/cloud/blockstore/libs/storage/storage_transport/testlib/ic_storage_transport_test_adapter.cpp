@@ -319,7 +319,7 @@ void TICStorageTransportTestAdapter::FireDisconnect(
     ShutdownFakeDirectSession();
 
     Runtime->Send(
-        IEventHandle::Create(
+        IEventHandle::New(
             TransportActorId,
             EdgeActor,
             NActors::NewEvent<TEvInterconnect::TEvNodeDisconnected>(nodeId)),

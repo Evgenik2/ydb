@@ -51,7 +51,7 @@ struct TRegistrationFixture
         Future = request->ConnectPromise.GetFuture();
         DisconnectFuture = request->DisconnectPromise.GetFuture();
         Runtime.Send(
-            IEventHandle::Create(Transport, Peer, request.release()),
+            IEventHandle::New(Transport, Peer, request.release()),
             1);
         auto connect =
             Runtime.WaitForEdgeActorEvent<NDDisk::TEvConnect>(Peer, false);
@@ -169,7 +169,7 @@ Y_UNIT_TEST_SUITE(TICStorageTransportRegistrationTest)
     {
         TRegistrationFixture fixture;
         fixture.Runtime.Send(
-            IEventHandle::Create(
+            IEventHandle::New(
                 fixture.Transport,
                 fixture.Peer,
                 NActors::NewEvent<TEvInterconnect::TEvNodeDisconnected>(1)),
@@ -200,7 +200,7 @@ Y_UNIT_TEST_SUITE(TICStorageTransportRegistrationTest)
         auto connectFuture = request->ConnectPromise.GetFuture();
         auto disconnectFuture = request->DisconnectPromise.GetFuture();
         runtime.Send(
-            IEventHandle::Create(transport, peer, request.release()),
+            IEventHandle::New(transport, peer, request.release()),
             1);
 
         // The DDisk gets the connect and does not answer it.
@@ -209,7 +209,7 @@ Y_UNIT_TEST_SUITE(TICStorageTransportRegistrationTest)
         Y_UNUSED(connect);
 
         runtime.Send(
-            IEventHandle::Create(
+            IEventHandle::New(
                 transport,
                 peer,
                 NActors::NewEvent<TEvInterconnect::TEvNodeDisconnected>(1)),
@@ -270,7 +270,7 @@ Y_UNIT_TEST_SUITE(TICStorageTransportRegistrationTest)
 
         const auto nodeId = fixture.Service.NodeId();
         fixture.Runtime.Send(
-            IEventHandle::Create(
+            IEventHandle::New(
                 fixture.Transport,
                 fixture.Peer,
                 NActors::NewEvent<TEvInterconnect::TEvNodeDisconnected>(

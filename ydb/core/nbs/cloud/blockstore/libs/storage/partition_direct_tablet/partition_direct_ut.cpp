@@ -4368,7 +4368,7 @@ Y_UNIT_TEST_SUITE(TPartitionDirectTest)
                     // the cleanup actor that owns the BSC pipe.
                     runtime->Schedule(
                         TDuration::MilliSeconds(1),
-                        IEventHandle::Create(
+                        IEventHandle::New(
                             lastBscPipeOwner,
                             lastBscPipeClient,
                             NActors::NewEvent<
