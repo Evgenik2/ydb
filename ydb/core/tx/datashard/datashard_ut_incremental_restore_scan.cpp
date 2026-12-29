@@ -104,11 +104,11 @@ public:
     }
 
     void AsyncExecute(std::function<void()> cb) {
-        Runtime.Send(IEventHandle::Create(Impl, Sender, NActors::NewEvent<TCbExecutorActor::TEvExec>(cb), 0, 0), 0);
+        Runtime.Send(IEventHandle::New(Impl, Sender, NActors::NewEvent<TCbExecutorActor::TEvExec>(cb), 0, 0), 0);
     }
 
     void Execute(std::function<void()> cb) {
-        Runtime.Send(IEventHandle::Create(Impl, Sender, NActors::NewEvent<TCbExecutorActor::TEvExec>(cb, false), 0, 0), 0);
+        Runtime.Send(IEventHandle::New(Impl, Sender, NActors::NewEvent<TCbExecutorActor::TEvExec>(cb, false), 0, 0), 0);
         Runtime.GrabEdgeEventRethrow<TCbExecutorActor::TEvExecuted>(Sender);
     }
 
@@ -201,7 +201,7 @@ Y_UNIT_TEST_SUITE(IncrementalRestoreScan) {
 
         auto resp = runtime.GrabEdgeEventRethrow<TEvIncrementalRestoreScan::TEvNoMoreData>(sender2);
 
-        runtime.Send(IEventHandle::Create(resp->Sender, sender2, NActors::NewEvent<TEvIncrementalRestoreScan::TEvFinished>(), 0, 0), 0);
+        runtime.Send(IEventHandle::New(resp->Sender, sender2, NActors::NewEvent<TEvIncrementalRestoreScan::TEvFinished>(), 0, 0), 0);
 
         actorExec.Execute([&]() {
             UNIT_ASSERT(driver.LastScan && *driver.LastScan == NTable::EScan::Final);
@@ -245,7 +245,7 @@ Y_UNIT_TEST_SUITE(IncrementalRestoreScan) {
         runtime.EnableScheduleForActor(changeSenderActor);
         runtime.GrabEdgeEventRethrow<TEvIncrementalRestoreScan::TEvServe>(edgeActor);
 
-        runtime.Send(IEventHandle::Create(changeSenderActor, edgeActor,
+        runtime.Send(IEventHandle::New(changeSenderActor, edgeActor,
             NActors::NewEvent<TEvIncrementalRestoreScan::TEvNoMoreData>()));
 
         runtime.GrabEdgeEventRethrow<TEvIncrementalRestoreScan::TEvFinished>(edgeActor);
@@ -320,7 +320,7 @@ Y_UNIT_TEST_SUITE(IncrementalRestoreScan) {
                 TVector<NChangeExchange::TEvChangeExchange::TEvEnqueueRecords::TRecordInfo> records;
                 records.emplace_back(record.GetOrder(), record.GetPathId(), record.GetBodySize());
 
-                runtime.Send(IEventHandle::Create(changeSenderActor, edgeActor,
+                runtime.Send(IEventHandle::New(changeSenderActor, edgeActor,
                     NActors::NewEvent<NChangeExchange::TEvChangeExchange::TEvEnqueueRecords>(records)));
             }
 
@@ -330,7 +330,7 @@ Y_UNIT_TEST_SUITE(IncrementalRestoreScan) {
                 TVector<TChangeRecord::TPtr> records;
                 records.emplace_back(recordPtr);
 
-                runtime.Send(IEventHandle::Create(changeSenderActor, edgeActor,
+                runtime.Send(IEventHandle::New(changeSenderActor, edgeActor,
                     NActors::NewEvent<NChangeExchange::TEvChangeExchange::TEvRecords>(records)));
             }
 
@@ -340,7 +340,7 @@ Y_UNIT_TEST_SUITE(IncrementalRestoreScan) {
         // there is a race here between noMoreData and all senders is ready or unint right now
 
         {
-            runtime.Send(IEventHandle::Create(changeSenderActor, edgeActor,
+            runtime.Send(IEventHandle::New(changeSenderActor, edgeActor,
                 NActors::NewEvent<TEvIncrementalRestoreScan::TEvNoMoreData>()));
 
             runtime.GrabEdgeEventRethrow<TEvIncrementalRestoreScan::TEvFinished>(edgeActor);

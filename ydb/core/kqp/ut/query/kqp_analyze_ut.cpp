@@ -135,7 +135,7 @@ Y_UNIT_TEST_QUAD(AnalyzeOptimizerCache, AnalyzeFirst, CompileCacheV2) {
         query.MutableTxControl()->set_commit_tx(true);
         query.MutableQueryCachePolicy()->set_keep_in_cache(true);
         query.SetCollectStats(Ydb::Table::QueryStatsCollection::STATS_COLLECTION_BASIC);
-        runtime.Send(IEventHandle::Create(MakeKqpProxyID(runtime.GetNodeId()), edge, request.release()));
+        runtime.Send(IEventHandle::New(MakeKqpProxyID(runtime.GetNodeId()), edge, request.release()));
         auto response = runtime.GrabEdgeEvent<TEvKqp::TEvQueryResponse>(edge, TDuration::Seconds(30));
         UNIT_ASSERT(response);
         const auto& record = response->Get()->Record;
@@ -170,7 +170,7 @@ Y_UNIT_TEST_QUAD(AnalyzeOptimizerCache, AnalyzeFirst, CompileCacheV2) {
             // optimizer selection without reconstructing IsAnalyze in the test.
             for (bool analyzeRequest : {false, true}) {
                 const auto before = successes->Val();
-                runtime.Send(IEventHandle::Create(service, edge, NActors::NewEvent<TEvKqp::TEvRecompileRequest>(
+                runtime.Send(IEventHandle::New(service, edge, NActors::NewEvent<TEvKqp::TEvRecompileRequest>(
                     token, "", uids[analyzeRequest], Nothing(), /*isQueryActionPrepare=*/false,
                     TInstant::Max(), nullptr, std::make_shared<TGUCSettings>(), Nothing(),
                     std::make_shared<std::atomic<bool>>(true), context)));
@@ -504,7 +504,7 @@ Y_UNIT_TEST_TWIN(RetryPreservesSampleRate, ColumnShard) {
         const auto gateway = ev->Sender;
         const auto cache = ev->GetRecipientRewrite();
         ev.Reset();
-        runtime.Send(IEventHandle::Create(gateway, cache,
+        runtime.Send(IEventHandle::New(gateway, cache,
             NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(table.SaTabletId, true)),
             gateway.NodeId() - runtime.GetFirstNodeId(), true);
     });

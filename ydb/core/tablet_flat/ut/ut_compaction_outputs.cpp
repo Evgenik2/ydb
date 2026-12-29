@@ -382,7 +382,7 @@ namespace {
             auto request = std::move(PendingPuts[index]);
             PendingPuts.erase(PendingPuts.begin() + index);
             const auto& put = *request->Get<TEvBlobStorage::TEvPut>();
-            Runtime.Send(IEventHandle::Create(request->Sender, Storage,
+            Runtime.Send(IEventHandle::New(request->Sender, Storage,
                 NActors::NewEvent<TEvBlobStorage::TEvPutResult>(status, put.Id,
                     TStorageStatusFlags(NKikimrBlobStorage::StatusIsValid),
                     ui32(put.Id.Channel()) + 10, 1.f), 0, request->Cookie));

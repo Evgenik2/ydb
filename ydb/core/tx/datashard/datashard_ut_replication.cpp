@@ -1454,7 +1454,7 @@ Y_UNIT_TEST_SUITE(DataShardReplication) {
         auto step = MakeIntrusive<TMediatorTimecastSharedEntry>();
         step->Set(initialStep);
         auto entry = MakeIntrusive<TMediatorTimecastEntry>(step, step);
-        runtime.Send(IEventHandle::Create(shardActor, sender,
+        runtime.Send(IEventHandle::New(shardActor, sender,
             NActors::NewEvent<TEvMediatorTimecast::TEvRegisterTabletResult>(tabletId, entry)));
 
         const auto runTx = [&](TReplicationSetupTx::TCallback callback) {
@@ -2489,7 +2489,7 @@ Y_UNIT_TEST_SUITE(DataShardReplication) {
         blocked.Stop();
         blocked.clear();
 
-        runtime.Send(IEventHandle::Create(advanceSender, requester,
+        runtime.Send(IEventHandle::New(advanceSender, requester,
             NActors::NewEvent<NSequenceProxy::TEvSequenceProxy::TEvAdvanceSequenceResult>(tableId.PathId, 42, true),
             0, advanceCookie));
 
@@ -2522,7 +2522,7 @@ Y_UNIT_TEST_SUITE(DataShardReplication) {
         UNIT_ASSERT_VALUES_EQUAL(ReadShardedTable(server, "/Root/table-1"), "key = 1, value = 42\n");
 
         const auto nextValSender = runtime.AllocateEdgeActor();
-        runtime.Send(IEventHandle::Create(NSequenceProxy::MakeSequenceProxyServiceID(0), nextValSender,
+        runtime.Send(IEventHandle::New(NSequenceProxy::MakeSequenceProxyServiceID(0), nextValSender,
             NActors::NewEvent<NSequenceProxy::TEvSequenceProxy::TEvNextVal>("/Root", "/Root/table-1/seq")));
 
         auto nextVal = runtime.GrabEdgeEventRethrow<NSequenceProxy::TEvSequenceProxy::TEvNextValResult>(nextValSender);

@@ -726,7 +726,7 @@ Y_UNIT_TEST_SUITE(DataShardReadTableSnapshots) {
         TStringBuilder result;
         while (true) {
             runtime.Send(
-                IEventHandle::Create(driver, TActorId(), NActors::NewEvent<TReadTableDriver::TEvNext>()),
+                IEventHandle::New(driver, TActorId(), NActors::NewEvent<TReadTableDriver::TEvNext>()),
                 0, true);
             auto ev = runtime.GrabEdgeEventRethrow<TReadTableDriver::TEvResult>(edge);
             isError = ev->Get()->IsError;
@@ -1082,7 +1082,7 @@ public:
                 UNIT_ASSERT_C(init != nullptr, (error ? error->Record.DebugString() : "Missing scan init"));
                 const auto actor = ActorIdFromProto(init->Record.GetScanActorId());
                 for (;;) {
-                    runtime.Send(IEventHandle::Create(actor, sender, NActors::NewEvent<NKqp::TEvKqpCompute::TEvScanDataAck>(1_MB)), 0, true);
+                    runtime.Send(IEventHandle::New(actor, sender, NActors::NewEvent<NKqp::TEvKqpCompute::TEvScanDataAck>(1_MB)), 0, true);
                     auto response = runtime.GrabEdgeEventRethrow<NKqp::TEvKqpCompute::TEvScanData>(sender);
                     for (const auto& row : response->Get()->Rows) { AppendCells(rows, row, projection.size()); }
                     if (response->Get()->Finished) { break; }

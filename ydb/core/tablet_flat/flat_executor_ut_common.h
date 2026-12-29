@@ -119,7 +119,7 @@ namespace NTabletFlatExecutor {
 
         void SendEv(const TActorId &to, IEventBase *ev)
         {
-            Env.Send(IEventHandle::Create(to, Edge, ev));
+            Env.Send(IEventHandle::New(to, Edge, ev));
         }
 
         void SendEvToBSProxy(ui32 groupId, IEventBase *ev)

@@ -473,7 +473,7 @@ struct TSharedPageCacheMock {
     }
 
     void Send(TActorId sender, IEventBase* ev, ui64 cookie = 0) {
-        Runtime.Send(IEventHandle::Create(ActorId, sender, ev, 0, cookie), 0, true);
+        Runtime.Send(IEventHandle::New(ActorId, sender, ev, 0, cookie), 0, true);
     }
 
     TTestActorRuntime Runtime;
@@ -821,7 +821,7 @@ Y_UNIT_TEST_SUITE(TBlockIO_Actor) {
             const ui64 eventCookie = 42;
             const ui64 requestCookie = 10;
             const auto bioActor = runtime.Register(new NBlockIO::TBlockIO({}, eventCookie));
-            runtime.Send(IEventHandle::Create(bioActor, sender,
+            runtime.Send(IEventHandle::New(bioActor, sender,
                 NActors::NewEvent<NBlockIO::TEvFetch>(EPriority::Fast, collection, TVector<NKikimr::NTable::NPage::TPageLocation>{ collection->GetLocation(0) }, requestCookie)));
             auto read = runtime.GrabEdgeEvent<TEvBlobStorage::TEvGet>(proxy, TDuration::Seconds(5));
             UNIT_ASSERT_VALUES_EQUAL(read->Sender, bioActor);

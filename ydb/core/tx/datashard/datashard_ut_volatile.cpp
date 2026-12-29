@@ -1906,7 +1906,7 @@ Y_UNIT_TEST_SUITE(DataShardVolatile) {
                 NKikimrTx::TReadSetData data;
                 data.SetDecision(NKikimrTx::TReadSetData::DECISION_COMMIT);
                 rs.Record.SetReadSet(data.SerializeAsString());
-                auto ack = THolder(IEventHandle::Create(sender, shard->SelfId(), NActors::NewEvent<TEvents::TEvWakeup>()));
+                auto ack = THolder(IEventHandle::New(sender, shard->SelfId(), NActors::NewEvent<TEvents::TEvWakeup>()));
                 manager.ProcessReadSet(rs, std::move(ack), txc);
             });
         };
@@ -2086,7 +2086,7 @@ Y_UNIT_TEST_SUITE(DataShardVolatile) {
             NKikimrTx::TReadSetData data;
             data.SetDecision(NKikimrTx::TReadSetData::DECISION_COMMIT);
             rs.Record.SetReadSet(data.SerializeAsString());
-            auto ack = THolder(IEventHandle::Create(sender, shard->SelfId(), NActors::NewEvent<TEvents::TEvWakeup>()));
+            auto ack = THolder(IEventHandle::New(sender, shard->SelfId(), NActors::NewEvent<TEvents::TEvWakeup>()));
             manager.ProcessReadSet(rs, std::move(ack), txc);
         });
         runtime.WaitFor("direct write physical commit", [&] {
@@ -4377,7 +4377,7 @@ Y_UNIT_TEST_SUITE(DataShardVolatile) {
         auto shard3sys = ResolveTablet(runtime, shards.at(2), 0, true);
         auto shard3info = bootInfo.at(shards.at(2));
         runtime.Send(
-            IEventHandle::Create(shard3info.Launcher, shard3sys,
+            IEventHandle::New(shard3info.Launcher, shard3sys,
                 NActors::NewEvent<TEvTablet::TEvTabletDead>(shards.at(2), TEvTablet::TEvTabletDead::ReasonPill, shard3info.Generation)),
             0, true);
         runtime.SimulateSleep(TDuration::MilliSeconds(1));

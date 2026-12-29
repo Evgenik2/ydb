@@ -99,7 +99,7 @@ public:
 
 private:
     void Send(IEventBase* ev) {
-        ActorSystem->Send(IEventHandle::Create(MemoryControllerId, Owner, ev));
+        ActorSystem->Send(IEventHandle::New(MemoryControllerId, Owner, ev));
     }
 
     TActorSystem* ActorSystem;

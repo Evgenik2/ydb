@@ -3879,7 +3879,7 @@ Y_UNIT_TEST_SUITE(TFlatTableExecutor_Follower) {
         env.SendSync(rows.MakeScheme(std::move(policy)));
         UNIT_ASSERT(leaderSys && followerSys);
 
-        env->Send(IEventHandle::Create(leaderSys, env.Edge, NActors::NewEvent<TEvTablet::TEvFollowerListRefresh>(TVector<TActorId>{followerSys})));
+        env->Send(IEventHandle::New(leaderSys, env.Edge, NActors::NewEvent<TEvTablet::TEvFollowerListRefresh>(TVector<TActorId>{followerSys})));
         env->SimulateSleep(TDuration::MilliSeconds(100));
 
         // the next update for the follower is answered as if the follower is gone
@@ -4030,7 +4030,7 @@ Y_UNIT_TEST_SUITE(TFlatTableExecutor_Follower) {
             if (Debug) {
                 Cerr << "See follower detach, waking up" << Endl;
             }
-            ctx.Send(IEventHandle::Create(Edge, Edge, NActors::NewEvent<TEvents::TEvWakeup>()), 0, true);
+            ctx.Send(IEventHandle::New(Edge, Edge, NActors::NewEvent<TEvents::TEvWakeup>()), 0, true);
             Detached = true;
         }
 
@@ -4454,7 +4454,7 @@ Y_UNIT_TEST_SUITE(TFlatTableExecutor_Follower) {
             NFake::TStarter starter;
             auto* info = starter.MakeTabletInfo(env.Tablet, env.StorageGroupCount);
             auto* promote = NActors::NewEvent<TEvTablet::TEvPromoteToLeader>(0, info);
-            env->Send(IEventHandle::Create(followerSysActor, followerSysActor, promote), 0, /* viaActorSystem */ true);
+            env->Send(IEventHandle::New(followerSysActor, followerSysActor, promote), 0, /* viaActorSystem */ true);
         }
         env->WaitFor("promoted shared cache requests", [&]{ return blockedLeaderRequests.size() > 0; });
         UNIT_ASSERT(retiredMetadata);
@@ -8248,7 +8248,7 @@ Y_UNIT_TEST_SUITE(TFlatTableExecutor_StickyPages) {
         promoted = true;
         NFake::TStarter starter;
         auto* promote = NActors::NewEvent<TEvTablet::TEvPromoteToLeader>(0, starter.MakeTabletInfo(env.Tablet, env.StorageGroupCount));
-        env->Send(IEventHandle::Create(followerSysActor, followerSysActor, promote), 0, true);
+        env->Send(IEventHandle::New(followerSysActor, followerSysActor, promote), 0, true);
         env->WaitFor("promotion boot reads", [&] {
             return !blockedBootReads.empty();
         }, TDuration::Seconds(5));
@@ -9147,7 +9147,7 @@ Y_UNIT_TEST_SUITE(TFlatTableExecutor_TryKeepInMemory) {
             NFake::TStarter starter;
             auto* info = starter.MakeTabletInfo(env.Tablet, env.StorageGroupCount);
             auto* promote = NActors::NewEvent<TEvTablet::TEvPromoteToLeader>(0, info);
-            env->Send(IEventHandle::Create(followerSysActor, followerSysActor, promote), 0, /* viaActorSystem */ true);
+            env->Send(IEventHandle::New(followerSysActor, followerSysActor, promote), 0, /* viaActorSystem */ true);
         }
 
         Cerr << "... wait secont follower EvAttach" << Endl;

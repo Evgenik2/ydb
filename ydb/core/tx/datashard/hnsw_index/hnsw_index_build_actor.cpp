@@ -37,7 +37,7 @@ namespace NKikimr::NDataShard {
             }
             void Send(THnswIndexBuildResult&& result) {
                 std::lock_guard guard(Mutex);
-                if (Alive) { System->Send(IEventHandle::Create(Actor, TActorId(), NActors::NewEvent<TEvBuildDone>(std::move(result)))); }
+                if (Alive) { System->Send(IEventHandle::New(Actor, TActorId(), NActors::NewEvent<TEvBuildDone>(std::move(result)))); }
             }
         };
     }

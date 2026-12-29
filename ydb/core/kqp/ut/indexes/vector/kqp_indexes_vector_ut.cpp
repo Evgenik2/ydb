@@ -58,7 +58,7 @@ Y_UNIT_TEST_SUITE(KqpVectorIndexes) {
 
     TEvKqp::IVectorIndexLevelsCachePtr GetVectorIndexLevelsCache(TTestActorRuntime& runtime) {
         auto edge = runtime.AllocateEdgeActor();
-        runtime.Send(IEventHandle::Create(MakeKqpProxyID(runtime.GetNodeId(0)), edge,
+        runtime.Send(IEventHandle::New(MakeKqpProxyID(runtime.GetNodeId(0)), edge,
             NActors::NewEvent<TEvKqp::TEvGetVectorIndexLevelsCacheRequest>()));
         auto response = runtime.GrabEdgeEventRethrow<TEvKqp::TEvGetVectorIndexLevelsCacheResponse>(edge);
         return response->Get()->CachePtr;
@@ -2013,7 +2013,7 @@ Y_UNIT_TEST_SUITE(KqpVectorIndexes) {
                     // Add a duplicate event (checking issue #27095)
                     auto dup = NActors::NewEvent<NYql::NDq::IDqComputeActorAsyncInput::TEvNewAsyncInputDataArrived>(
                         ev->Get<NYql::NDq::IDqComputeActorAsyncInput::TEvNewAsyncInputDataArrived>()->InputIndex);
-                    runtime->Send(IEventHandle::Create(ev->Recipient, ev->Sender, dup));
+                    runtime->Send(IEventHandle::New(ev->Recipient, ev->Sender, dup));
                 }
             }
             return false;
@@ -2040,7 +2040,7 @@ Y_UNIT_TEST_SUITE(KqpVectorIndexes) {
 
     TVector<TEvStateStorage::TEvInfo::TFollowerInfo> ResolveFollowers(TTestActorRuntime & runtime, ui64 tabletId, ui32 nodeIndex) {
         auto sender = runtime.AllocateEdgeActor(nodeIndex);
-        runtime.Send(IEventHandle::Create(MakeStateStorageProxyID(), sender,
+        runtime.Send(IEventHandle::New(MakeStateStorageProxyID(), sender,
             NActors::NewEvent<TEvStateStorage::TEvLookup>(tabletId, 0)),
             nodeIndex, true);
         auto ev = runtime.GrabEdgeEventRethrow<TEvStateStorage::TEvInfo>(sender);

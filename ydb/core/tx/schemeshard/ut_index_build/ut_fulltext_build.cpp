@@ -768,7 +768,7 @@ Y_UNIT_TEST_SUITE(FulltextIndexBuildTest) {
             auto sender = runtime.AllocateEdgeActor();
             NYql::TIssueManager issueManager;
             issueManager.RaiseIssue(MakeIssue(NKikimrIssues::TIssuesIds::SHARD_NOT_AVAILABLE, "Sequence shard is unavailable"));
-            runtime.Send(IEventHandle::Create(
+            runtime.Send(IEventHandle::New(
                 dsId,
                 sender,
                 NActors::NewEvent<NSequenceProxy::TEvSequenceProxy::TEvNextValResult>(Ydb::StatusIds::UNAVAILABLE, issueManager.GetIssues()),
@@ -859,7 +859,7 @@ Y_UNIT_TEST_SUITE(FulltextIndexBuildTest) {
             auto sender = runtime.AllocateEdgeActor();
             NYql::TIssueManager issueManager;
             issueManager.RaiseIssue(MakeIssue(NKikimrIssues::TIssuesIds::SHARD_NOT_AVAILABLE, "Sequence shard is unavailable"));
-            runtime.Send(IEventHandle::Create(
+            runtime.Send(IEventHandle::New(
                 dsId,
                 sender,
                 NActors::NewEvent<NSequenceProxy::TEvSequenceProxy::TEvNextValResult>(Ydb::StatusIds::UNAVAILABLE, issueManager.GetIssues()),

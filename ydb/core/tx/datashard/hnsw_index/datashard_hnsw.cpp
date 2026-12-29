@@ -229,7 +229,7 @@ namespace NKikimr::NDataShard {
                 event->BuildToken = token;
                 event->MemoryOwner = memoryOwner;
                 event->Result = std::move(result);
-                TActivationContext::Send(IEventHandle::Create(replyTo, TActorId(), event.release()));
+                TActivationContext::Send(IEventHandle::New(replyTo, TActorId(), event.release()));
             };
         }
         PromoteImmediatePostExecuteEdges(base, EPromotePostExecuteEdges::RepeatableRead, txc);
@@ -400,7 +400,7 @@ namespace NKikimr::NDataShard {
 
         void Complete(const TActorContext& ctx) override {
             if (WaitVolatile) {
-                auto event = IEventHandle::CreateUnique(Self->SelfId(), Self->SelfId(),
+                auto event = IEventHandle::MakeUnique(Self->SelfId(), Self->SelfId(),
                     NActors::NewEvent<TEvPrivate::TEvRebuildHnswIndex>(LocalTid, InitialBuild, IndexId, WaitingBase));
                 if (auto* entry = Self->FindHnswIndexEntry(LocalTid, IndexId)) {
                     entry->RebuildScheduled = true;

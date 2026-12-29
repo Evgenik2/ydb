@@ -87,7 +87,7 @@ TVector<std::pair<ui32, TString>> CollectRows(const TEvReadTableRangeResponse& r
 }
 
 TEvReadTableRangeResponse::TPtr DoRead(TTestActorRuntime& runtime, TActorId reader, TActorId sender, THolder<TEvReadTableRangeRequest> request) {
-    runtime.Send(IEventHandle::Create(reader, sender, request.Release()));
+    runtime.Send(IEventHandle::New(reader, sender, request.Release()));
     auto response = runtime.GrabEdgeEventRethrow<TEvReadTableRangeResponse>(sender);
     UNIT_ASSERT_C(response->Get()->Success, response->Get()->Issues.ToOneLineString());
     return response;
@@ -300,7 +300,7 @@ Y_UNIT_TEST_SUITE(TTableRangeReaderTest) {
         runtime.Send(new IEventHandle(reader, readerSender, MakeReadRequest(61, {}, {}).Release()));
         runtime.WaitFor("read to the deleted tablet", [&] { return rejectedReads != 0; }, TDuration::Seconds(10));
 
-        runtime.Send(IEventHandle::Create(reader, readerSender,
+        runtime.Send(IEventHandle::New(reader, readerSender,
             NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(shards.at(0), false, true, /* isDeleted */ true)));
 
         auto response = runtime.GrabEdgeEventRethrow<TEvReadTableRangeResponse>(readerSender, TDuration::Seconds(30));
@@ -457,7 +457,7 @@ Y_UNIT_TEST_SUITE(TTableRangeReaderTest) {
         runtime.Send(new IEventHandle(reader, readerSender, MakeReadRequest(70, {}, {}).Release()));
         runtime.WaitFor("first batch", [&] { return firstAckDropped; }, TDuration::Seconds(10));
 
-        runtime.Send(IEventHandle::Create(reader, readerSender,
+        runtime.Send(IEventHandle::New(reader, readerSender,
             NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(shards.at(0), false, true, /* isDeleted */ false)));
 
         auto response = runtime.GrabEdgeEventRethrow<TEvReadTableRangeResponse>(readerSender, TDuration::Seconds(30));

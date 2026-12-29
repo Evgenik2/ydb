@@ -4860,7 +4860,7 @@ Y_UNIT_TEST(FulltextMatchReadBatches) {
 
     // Retrying a posting read must also wait until the buffered candidates are consumed.
     const ui32 readsBeforeRetry = postingReads;
-    runtime.Send(IEventHandle::Create(blockedReads.front()->Sender, sender,
+    runtime.Send(IEventHandle::New(blockedReads.front()->Sender, sender,
         NActors::NewEvent<TEvPipeCache::TEvDeliveryProblem>(postingShards.front(), true)));
     runtime.SimulateSleep(TDuration::MilliSeconds(100));
     UNIT_ASSERT_VALUES_EQUAL(postingReads, readsBeforeRetry);
@@ -5276,7 +5276,7 @@ Y_UNIT_TEST_QUAD(FullTextDeliveryProblem, LimitRowsPerRequest, EnableIndexStream
                 if ((cnt & 1) == 0) {
                     Cerr << "Injecting delivery problem for shard " << forward->TabletId
                          << " to actor " << ev->Sender << Endl;
-                    runtime.Send(NActors::IEventHandle::Create(ev->Sender, sender,
+                    runtime.Send(NActors::IEventHandle::New(ev->Sender, sender,
                         NActors::NewEvent<NKikimr::TEvPipeCache::TEvDeliveryProblem>(forward->TabletId, true)));
                     deliveryProblemSent++;
                     drop = true;

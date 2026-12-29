@@ -84,7 +84,7 @@ struct TResolveTestEnv {
     }
 
     NKqp::TEvKqp::IVectorIndexLevelsCachePtr GetLevelsCache() {
-        Runtime.Send(IEventHandle::Create(NKqp::MakeKqpProxyID(Runtime.GetNodeId(0)), Sender,
+        Runtime.Send(IEventHandle::New(NKqp::MakeKqpProxyID(Runtime.GetNodeId(0)), Sender,
             NActors::NewEvent<NKqp::TEvKqp::TEvGetVectorIndexLevelsCacheRequest>()));
         auto response = Runtime.GrabEdgeEventRethrow<NKqp::TEvKqp::TEvGetVectorIndexLevelsCacheResponse>(Sender);
         return std::move(response->Get()->CachePtr);
@@ -98,7 +98,7 @@ struct TResolveTestEnv {
         request->Vectors = std::move(vectors);
         request->Prefixes = std::move(prefixes);
         request->NoNewPrefixes = noNewPrefixes;
-        Runtime.Send(IEventHandle::Create(resolver, Sender, request.release()));
+        Runtime.Send(IEventHandle::New(resolver, Sender, request.release()));
 
         auto response = Runtime.GrabEdgeEventRethrow<TEvVectorResolveResponse>(Sender);
         UNIT_ASSERT_VALUES_EQUAL(response->Get()->RequestId, requestId);

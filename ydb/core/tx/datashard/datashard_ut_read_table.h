@@ -225,7 +225,7 @@ namespace NDataShardReadTableTest {
 
         bool Next() {
             if (!Finished) {
-                Runtime.Send(IEventHandle::Create(Driver, TActorId(), NActors::NewEvent<TReadTableDriver::TEvNext>()), 0, true);
+                Runtime.Send(IEventHandle::New(Driver, TActorId(), NActors::NewEvent<TReadTableDriver::TEvNext>()), 0, true);
                 auto ev = Runtime.GrabEdgeEventRethrow<TReadTableDriver::TEvResult>(Edge);
                 LastResult = ev->Get()->Result;
                 Finished = ev->Get()->Finished;

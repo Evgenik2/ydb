@@ -1474,7 +1474,7 @@ void TPipeline::ProcessDisconnected(ui32 nodeId)
     for (auto &pr : ActiveOps) {
         if (pr.second->HasProcessDisconnectsFlag()) {
             auto *ev = NActors::NewEvent<TDataShard::TEvPrivate::TEvNodeDisconnected>(nodeId);
-            pr.second->AddInputEvent(IEventHandle::Create(Self->SelfId(), Self->SelfId(), ev));
+            pr.second->AddInputEvent(IEventHandle::New(Self->SelfId(), Self->SelfId(), ev));
             AddCandidateOp(pr.second);
         }
     }

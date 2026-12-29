@@ -64,7 +64,7 @@ public:
 
     void Bootstrap(const NActors::TActorContext& ctx) {
         TActorId noLauncher;
-        TAutoPtr<IEventHandle> ieh(IEventHandle::Create(ctx.SelfID, ctx.SelfID,
+        TAutoPtr<IEventHandle> ieh(IEventHandle::New(ctx.SelfID, ctx.SelfID,
             NActors::NewEvent<TEvBlobStorage::TEvCollectGarbageResult>(Status, TabletId, 1, 1, Channel)));
         auto ptr = IEventHandle::Downcast<TEvBlobStorage::TEvCollectGarbageResult>(std::move(ieh));
         *RetryDelay = Logic->OnCollectGarbageResult(ptr, ctx, noLauncher);
