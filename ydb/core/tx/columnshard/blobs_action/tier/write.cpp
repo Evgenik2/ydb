@@ -13,7 +13,7 @@ void TWriteAction::DoSendWriteBlobRequest(const TString& data, const TUnifiedBlo
 
     TString moveData = data;
     auto evPtr = IEventHandle::Downcast<NWrappers::NExternalStorage::TEvPutObjectRequest>(
-        IEventHandle::Create(NActors::TActorId(), TActorContext::AsActorContext().SelfID,
+        IEventHandle::New(NActors::TActorId(), TActorContext::AsActorContext().SelfID,
             NActors::NewEvent<NWrappers::NExternalStorage::TEvPutObjectRequest>(awsRequest, std::move(moveData))));
     ExternalStorageOperator->Execute(evPtr);
 }

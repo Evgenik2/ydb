@@ -1431,7 +1431,7 @@ Y_UNIT_TEST(TestBlockedEvGetRequest) {
     UNIT_ASSERT(keyValueTabletId);
     UNIT_ASSERT(keyValueTabletGeneration);
     auto generation = *keyValueTabletGeneration;
-    tc.Runtime->Send(IEventHandle::Create(*dsProxyActor, *tabletActor,
+    tc.Runtime->Send(IEventHandle::New(*dsProxyActor, *tabletActor,
         NActors::NewEvent<TEvBlobStorage::TEvBlock>(*keyValueTabletId, generation, TInstant::Max())));
 
     // read with the blocked generation should fail and lead to a restart of the key value tablet

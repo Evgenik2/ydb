@@ -368,11 +368,11 @@ void TActor::HandleExecute(NKqp::TEvKqpCompute::TEvScanData::TPtr& ev) {
     Counters.OnWriteStarted();
     WriteStartTime = TInstant::Now();
     if (data) {
-        Send(IEventHandle::Create(
+        Send(IEventHandle::New(
             Exporter, SelfId(), NActors::NewEvent<NColumnShard::TEvPrivate::TEvBackupExportRecordBatch>(NArrow::ToBatch(data),
                                     ev->Get()->Finished, ScanGeneration)));
     } else {
-        Send(IEventHandle::Create(
+        Send(IEventHandle::New(
             Exporter, SelfId(), NActors::NewEvent<NColumnShard::TEvPrivate::TEvBackupExportRecordBatch>(nullptr, true, ScanGeneration)));
     }
     TOwnedCellVec lastKey = ev->Get()->LastKey;

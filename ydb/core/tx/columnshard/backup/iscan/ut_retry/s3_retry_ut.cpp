@@ -140,14 +140,14 @@ Y_UNIT_TEST_SUITE(IScanS3Retry) {
             UNIT_ASSERT(values.Finish(&valueArray).ok());
             prefix = arrow::RecordBatch::Make(schema, 1, { keyArray, valueArray });
             runtime.Send(
-                IEventHandle::Create(exporter, edge, NActors::NewEvent<TEvPrivate::TEvBackupExportRecordBatch>(prefix, false)), 0, true);
+                IEventHandle::New(exporter, edge, NActors::NewEvent<TEvPrivate::TEvBackupExportRecordBatch>(prefix, false)), 0, true);
             TAutoPtr<IEventHandle> intermediateHandle;
             const auto* intermediate = runtime.GrabEdgeEvent<TEvPrivate::TEvBackupExportRecordBatchResult>(intermediateHandle);
             UNIT_ASSERT(!intermediate->IsFinish);
             UNIT_ASSERT_VALUES_EQUAL(injectedErrors, 0);
             expectedCsv = "\"ack\",\"saved\"\n" + expectedCsv;
         }
-        runtime.Send(IEventHandle::Create(exporter, edge, NActors::NewEvent<TEvPrivate::TEvBackupExportRecordBatch>(batch, true)), 0, true);
+        runtime.Send(IEventHandle::New(exporter, edge, NActors::NewEvent<TEvPrivate::TEvBackupExportRecordBatch>(batch, true)), 0, true);
 
         TAutoPtr<IEventHandle> handle;
         if (injectFailure && !allowRetry) {
@@ -168,13 +168,13 @@ Y_UNIT_TEST_SUITE(IScanS3Retry) {
             UNIT_ASSERT_VALUES_EQUAL(generation, 1);
             // Emulate a fresh scan, including the already acknowledged prefix.
             if (prefix) {
-                runtime.Send(IEventHandle::Create(
+                runtime.Send(IEventHandle::New(
                                  exporter, edge, NActors::NewEvent<TEvPrivate::TEvBackupExportRecordBatch>(prefix, false, generation)), 0, true);
                 const auto* intermediate = runtime.GrabEdgeEvent<TEvPrivate::TEvBackupExportRecordBatchResult>(handle);
                 UNIT_ASSERT(!intermediate->IsFinish);
                 UNIT_ASSERT_VALUES_EQUAL(intermediate->Generation, generation);
             }
-            runtime.Send(IEventHandle::Create(
+            runtime.Send(IEventHandle::New(
                              exporter, edge, NActors::NewEvent<TEvPrivate::TEvBackupExportRecordBatch>(batch, true, generation)), 0, true);
         }
         const auto* result = runtime.GrabEdgeEvent<TEvPrivate::TEvBackupExportRecordBatchResult>(handle);

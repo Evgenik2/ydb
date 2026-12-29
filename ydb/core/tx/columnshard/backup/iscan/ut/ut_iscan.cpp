@@ -452,7 +452,7 @@ Y_UNIT_TEST_SUITE(IScan) {
 
         TAutoPtr<IEventHandle> handle;
         runtime->DispatchEvents({}, TDuration::Seconds(1));
-        runtime->Send(IEventHandle::Create(
+        runtime->Send(IEventHandle::New(
             exporter, edge, NActors::NewEvent<NColumnShard::TEvPrivate::TEvBackupExportRecordBatch>(TestRecordBatch(), true)));
         auto event = runtime->GrabEdgeEvent<NColumnShard::TEvPrivate::TEvBackupExportRecordBatchResult>(handle);
         UNIT_ASSERT(event->IsFinish);
@@ -483,9 +483,9 @@ Y_UNIT_TEST_SUITE(IScan) {
 
         TAutoPtr<IEventHandle> handle;
         runtime->DispatchEvents({}, TDuration::Seconds(1));
-        runtime->Send(IEventHandle::Create(
+        runtime->Send(IEventHandle::New(
             exporter, edge, NActors::NewEvent<NColumnShard::TEvPrivate::TEvBackupExportRecordBatch>(TestRecordBatch(), false)));
-        runtime->Send(IEventHandle::Create(
+        runtime->Send(IEventHandle::New(
             exporter, edge, NActors::NewEvent<NColumnShard::TEvPrivate::TEvBackupExportRecordBatch>(TestRecordBatch(), true)));
         auto event1 = runtime->GrabEdgeEvent<NColumnShard::TEvPrivate::TEvBackupExportRecordBatchResult>(handle);
         UNIT_ASSERT(!event1->IsFinish);
@@ -560,7 +560,7 @@ Y_UNIT_TEST_SUITE(IScan) {
         }
 
         // The batch is queued until the S3 uploader accepts data, so the last part is flushed from Exhausted() itself.
-        runtime->Send(IEventHandle::Create(
+        runtime->Send(IEventHandle::New(
             exporter, edge, NActors::NewEvent<NColumnShard::TEvPrivate::TEvBackupExportRecordBatch>(TestRecordBatch(), true)));
 
         TAutoPtr<IEventHandle> handle;

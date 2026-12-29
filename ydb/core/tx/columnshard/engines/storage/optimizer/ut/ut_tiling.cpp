@@ -161,7 +161,7 @@ void RunInActorContext(const std::function<void()>& action) {
 
     auto* request = NActors::NewEvent<TEvExecuteTilingTest>();
     request->Action = action;
-    runtime.Send(IEventHandle::Create(executor, edge, request));
+    runtime.Send(IEventHandle::New(executor, edge, request));
 
     TAutoPtr<IEventHandle> handle;
     runtime.GrabEdgeEventRethrow<TEvTilingTestExecuted>(handle);

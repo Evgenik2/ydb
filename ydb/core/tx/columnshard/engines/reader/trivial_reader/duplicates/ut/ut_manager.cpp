@@ -114,7 +114,7 @@ NActors::IEventHandle* MakeFilterRequestHandle(const NActors::TActorId& recipien
     auto abortionFlag = std::make_shared<TAtomicCounter>(0);
     auto* ev = NActors::NewEvent<TEvRequestFilter>(
         dummyRow, dummyRow, portionId, recordsCount, TSnapshot(1, 1), subscriber, std::shared_ptr<const TAtomicCounter>(abortionFlag));
-    return NActors::IEventHandle::Create(recipient, sender, ev);
+    return NActors::IEventHandle::New(recipient, sender, ev);
 }
 
 using TGlobalColumnAddr = NOlap::NGeneralCache::TGlobalColumnAddress;

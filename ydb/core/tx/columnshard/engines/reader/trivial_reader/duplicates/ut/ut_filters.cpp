@@ -69,7 +69,7 @@ TEvRequestFilter::TPtr MakeTestRequest(ui64 portionId, ui64 recordsCount, const 
     auto* ev = NActors::NewEvent<TEvRequestFilter>(
         minPK, maxPK, portionId, recordsCount, TSnapshot(1, 1), subscriber, std::shared_ptr<const TAtomicCounter>(abortionFlag));
 
-    auto handle = NActors::IEventHandle::Create(NActors::TActorId(), NActors::TActorId(), ev);
+    auto handle = NActors::IEventHandle::New(NActors::TActorId(), NActors::TActorId(), ev);
 
     return TEvRequestFilter::TPtr(static_cast<TEvRequestFilter::THandle*>(handle));
 }

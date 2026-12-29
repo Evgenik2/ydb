@@ -2242,7 +2242,7 @@ Y_UNIT_TEST_SUITE(TColumnShardInit) {
                     if (!injected) {
                         injected = true;
                         runtime.Send(
-                            IEventHandle::Create(msg->UserTabletActor, TActorId(),
+                            IEventHandle::New(msg->UserTabletActor, TActorId(),
                                 NActors::NewEvent<TEvTxProxySchemeCache::TEvWatchNotifyUnavailable>(0, "/Root", TPathId(1, 1))), 0, true);
                     }
                 }
@@ -4757,7 +4757,7 @@ Y_UNIT_TEST_SUITE(TColumnShardTestReadWrite) {
             while (true) {
                 ui32 resultLimit = 1024 * 1024;
                 runtime.Send(
-                    IEventHandle::Create(scanActorId, sender, NActors::NewEvent<NKqp::TEvKqpCompute::TEvScanDataAck>(resultLimit, 0, 1)));
+                    IEventHandle::New(scanActorId, sender, NActors::NewEvent<NKqp::TEvKqpCompute::TEvScanDataAck>(resultLimit, 0, 1)));
                 auto scan = runtime.GrabEdgeEvent<NKqp::TEvKqpCompute::TEvScanData>(handle);
                 if (scan->Finished) {
                     YDB_LOG_VERIFY(!scan->ArrowBatch || !scan->ArrowBatch->num_rows());
