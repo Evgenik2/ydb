@@ -451,7 +451,7 @@ namespace NKikimr {
 
     TActorId ResolveTablet(TTestActorRuntime &runtime, ui64 tabletId, ui32 nodeIndex, bool sysTablet) {
         auto sender = runtime.AllocateEdgeActor(nodeIndex);
-        runtime.Send(IEventHandle::Create(MakeTabletResolverID(), sender,
+        runtime.Send(IEventHandle::New(MakeTabletResolverID(), sender,
             NActors::NewEvent<TEvTabletResolver::TEvForward>(tabletId, nullptr)),
             nodeIndex, true);
         auto ev = runtime.GrabEdgeEventRethrow<TEvTabletResolver::TEvForwardResult>(sender);
@@ -464,16 +464,16 @@ namespace NKikimr {
     }
 
     void ForwardToTablet(TTestActorRuntime &runtime, ui64 tabletId, const TActorId& sender, IEventBase *ev, ui32 nodeIndex, bool sysTablet) {
-        auto payload = IEventHandle::CreateUnique(TActorId(), sender, ev);
+        auto payload = IEventHandle::MakeUnique(TActorId(), sender, ev);
         auto forward = NActors::MakeEventUnique<TEvTabletResolver::TEvForward>(tabletId, nullptr,
             TEvTabletResolver::TEvForward::TResolveFlags{},
             sysTablet ? TEvTabletResolver::TEvForward::EActor::SysTablet : TEvTabletResolver::TEvForward::EActor::Tablet);
         forward->Ev.Reset(payload.release());
-        runtime.Send(IEventHandle::Create(MakeTabletResolverID(), sender, forward.release()), nodeIndex);
+        runtime.Send(IEventHandle::New(MakeTabletResolverID(), sender, forward.release()), nodeIndex);
     }
 
     void InvalidateTabletResolverCache(TTestActorRuntime &runtime, ui64 tabletId, ui32 nodeIndex) {
-        runtime.Send(IEventHandle::Create(MakeTabletResolverID(), TActorId(),
+        runtime.Send(IEventHandle::New(MakeTabletResolverID(), TActorId(),
             NActors::NewEvent<TEvTabletResolver::TEvTabletProblem>(tabletId, TActorId())), nodeIndex);
     }
 
@@ -816,7 +816,7 @@ namespace NKikimr {
     }
 
     void WaitScheduledEvents(TTestActorRuntime &runtime, TDuration delay, const TActorId &sender, ui32 nodeIndex) {
-        runtime.Schedule(IEventHandle::Create(sender, sender, NActors::NewEvent<TEvents::TEvWakeup>()), delay, nodeIndex);
+        runtime.Schedule(IEventHandle::New(sender, sender, NActors::NewEvent<TEvents::TEvWakeup>()), delay, nodeIndex);
         TAutoPtr<IEventHandle> handle;
         runtime.GrabEdgeEvent<TEvents::TEvWakeup>(handle);
     }

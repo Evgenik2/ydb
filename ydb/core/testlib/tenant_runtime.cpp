@@ -1000,7 +1000,7 @@ void TTenantTestRuntime::Setup(bool createTenantPools)
 
         // Get list of nodes to reveal IC ports.
 
-        Send(IEventHandle::Create(GetNameserviceActorId(), Sender, NActors::NewEvent<TEvInterconnect::TEvListNodes>()));
+        Send(IEventHandle::New(GetNameserviceActorId(), Sender, NActors::NewEvent<TEvInterconnect::TEvListNodes>()));
         TAutoPtr<IEventHandle> handle;
         auto reply1 = GrabEdgeEventRethrow<TEvInterconnect::TEvNodesInfo>(handle);
 

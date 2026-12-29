@@ -2486,7 +2486,7 @@ void TKikimrRunner::KikimrStop(bool graceful) {
     if (AppData->FeatureFlags.GetEnableDrainOnShutdown() && GracefulShutdownSupported && ActorSystem) {
         drainProgress = new TDrainProgress();
         drainProgress->OnSend();
-        ActorSystem->Send(IEventHandle::Create(MakeTenantPoolRootID(), {}, NActors::NewEvent<TEvLocal::TEvLocalDrainNode>(drainProgress)));
+        ActorSystem->Send(IEventHandle::New(MakeTenantPoolRootID(), {}, NActors::NewEvent<TEvLocal::TEvLocalDrainNode>(drainProgress)));
     }
 
     if (KqpShutdownController) {
@@ -2529,7 +2529,7 @@ void TKikimrRunner::KikimrStop(bool graceful) {
 
     if (ActorSystem) {
         ActorSystem->BroadcastToProxies([](const TActorId& proxyId) {
-            return IEventHandle::Create(proxyId, {}, NActors::NewEvent<TEvInterconnect::TEvTerminate>());
+            return IEventHandle::New(proxyId, {}, NActors::NewEvent<TEvInterconnect::TEvTerminate>());
         });
         ActorSystem->Send(new IEventHandle(MakeInterconnectListenerActorId(false), {}, new TEvents::TEvPoisonPill));
         ActorSystem->Send(new IEventHandle(MakeInterconnectListenerActorId(true), {}, new TEvents::TEvPoisonPill));

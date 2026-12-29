@@ -40,7 +40,7 @@ Y_UNIT_TEST_SUITE(TActorTest) {
         runtime.Initialize(MakeEgg());
         TActorId sender = runtime.AllocateEdgeActor();
         TActorId actorId = runtime.Register(new TMyActor(sender));
-        runtime.Send(IEventHandle::Create(actorId, sender, NActors::NewEvent<TEvents::TEvWakeup>()));
+        runtime.Send(IEventHandle::New(actorId, sender, NActors::NewEvent<TEvents::TEvWakeup>()));
     }
 
     Y_UNIT_TEST(TestDie) {
@@ -210,7 +210,7 @@ Y_UNIT_TEST_SUITE(TActorTest) {
         TActorId sender = runtime.AllocateEdgeActor();
         auto actor = new TMyActor;
         TActorId actorId = runtime.Register(actor);
-        runtime.Send(IEventHandle::Create(actorId, sender, NActors::NewEvent<TEvents::TEvWakeup>()));
+        runtime.Send(IEventHandle::New(actorId, sender, NActors::NewEvent<TEvents::TEvWakeup>()));
         auto events = runtime.CaptureEvents();
         bool passed = false;
         for (const auto& event : events) {
@@ -412,7 +412,7 @@ Y_UNIT_TEST_SUITE(TActorTest) {
                 TProducerActor* actor = (TProducerActor*)(param);
                 for (ui32 i = 0; i < actor->Count; ++i) {
                     for (const auto& recip : actor->Recipents) {
-                        actor->ActorSystem->Send(IEventHandle::Create(recip, actor->SelfId(), NActors::NewEvent<TEvCounter>(i)));
+                        actor->ActorSystem->Send(IEventHandle::New(recip, actor->SelfId(), NActors::NewEvent<TEvCounter>(i)));
                         if ((i % (1 + rand() % 100)) == 0) {
                             Sleep(TDuration::MilliSeconds(1 + rand() % 10));
                         }
@@ -515,11 +515,11 @@ Y_UNIT_TEST_SUITE(TActorTest) {
         TMyActor* myActor = new TMyActor;
         TActorId actorId = runtime.Register(myActor);
         runtime.EnableScheduleForActor(actorId);
-        runtime.Send(IEventHandle::Create(actorId, sender, NActors::NewEvent<TEvents::TEvBootstrap>()));
+        runtime.Send(IEventHandle::New(actorId, sender, NActors::NewEvent<TEvents::TEvBootstrap>()));
         TAutoPtr<IEventHandle> handle;
         UNIT_ASSERT(runtime.GrabEdgeEventRethrow<TEvents::TEvCompleted>(handle));
         runtime.Send(new IEventHandle(actorId, TActorId(), new TEvents::TEvPing()));
-        runtime.Schedule(IEventHandle::Create(sender, TActorId(), NActors::NewEvent<TEvents::TEvWakeup>()),
+        runtime.Schedule(IEventHandle::New(sender, TActorId(), NActors::NewEvent<TEvents::TEvWakeup>()),
             TDuration::MilliSeconds(1000000));
         do {
             runtime.GrabEdgeEventRethrow<TEvents::TEvWakeup>(handle);

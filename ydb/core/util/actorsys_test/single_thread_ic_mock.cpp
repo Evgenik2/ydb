@@ -176,7 +176,7 @@ public:
         // notify all subscribers
         for (const auto& [actorId, cookie] : Subscribers) {
             LOG_MOCK("Sending unsubscribe actorId# " << actorId << " cookie# " << cookie);
-            Proxy->Mock->TestActorSystem->Send(IEventHandle::Create(actorId, SelfId(),
+            Proxy->Mock->TestActorSystem->Send(IEventHandle::New(actorId, SelfId(),
                 NActors::NewEvent<TEvInterconnect::TEvNodeDisconnected>(Proxy->PeerNodeId), 0, cookie),
                 Proxy->Node->NodeId);
         }

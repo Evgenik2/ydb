@@ -197,7 +197,7 @@ class TTestMkqlInvoker {
         compEv->ForceRefresh = false;
         compEv->CompileResolveCookies = std::move(CompileResolveCookies);
 
-        Runtime->Send(IEventHandle::Create(
+        Runtime->Send(IEventHandle::New(
             GetMiniKQLCompileServiceID(),
             Sender,
             compEv
@@ -389,7 +389,7 @@ public:
                 auto* compEv = NActors::NewEvent<TMiniKQLCompileServiceEvents::TEvCompile>(TextProgramForCompilation);
                 compEv->ForceRefresh = forceRefresh;
 
-                Runtime->Send(IEventHandle::Create(
+                Runtime->Send(IEventHandle::New(
                     GetMiniKQLCompileServiceID(),
                     Sender,
                     compEv
@@ -1021,7 +1021,7 @@ namespace Tests {
         pipeConfig.RetryPolicy = NTabletPipe::TClientRetryPolicy::WithRetries();
 
         //get NodesInfo, nodes hostname and port are interested
-        Runtime->Send(IEventHandle::Create(GetNameserviceActorId(), sender, NActors::NewEvent<TEvInterconnect::TEvListNodes>()));
+        Runtime->Send(IEventHandle::New(GetNameserviceActorId(), sender, NActors::NewEvent<TEvInterconnect::TEvListNodes>()));
         TAutoPtr<IEventHandle> handleNodesInfo;
         auto nodesInfo = Runtime->GrabEdgeEventRethrow<TEvInterconnect::TEvNodesInfo>(handleNodesInfo);
 
@@ -2986,7 +2986,7 @@ namespace Tests {
         auto& entry = request->ResultSet.emplace_back();
         entry.Path = SplitPath(path);
         entry.Operation = NSchemeCache::TSchemeCacheNavigate::OpPath;
-        runtime->Send(IEventHandle::Create(
+        runtime->Send(IEventHandle::New(
             MakeSchemeCacheID(),
             sender,
             NActors::NewEvent<TEvTxProxySchemeCache::TEvNavigateKeySet>(std::move(request))),

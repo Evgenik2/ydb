@@ -55,7 +55,7 @@ namespace NActors {
 
         virtual TAutoPtr<NActors::IEventHandle> AfterRegister(const NActors::TActorId &self, const TActorId& parentId) override {
             Y_UNUSED(parentId);
-            return NActors::IEventHandle::Create(self, self, NActors::NewEvent<TEvents::TEvBootstrap>(), 0);
+            return NActors::IEventHandle::New(self, self, NActors::NewEvent<TEvents::TEvBootstrap>(), 0);
         }
 
     protected:

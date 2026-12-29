@@ -181,7 +181,7 @@ namespace NActors {
 
     TAutoPtr<IEventHandle> TTrackedActorBase::AfterRegister(const TActorId& self, const TActorId& parent) {
         // send TEvBootstrap event locally
-        return IEventHandle::Create(self, parent, NActors::NewEvent<TEvents::TEvBootstrap>());
+        return IEventHandle::New(self, parent, NActors::NewEvent<TEvents::TEvBootstrap>());
     }
 
     void TTrackedActorBase::InitialReceiveFunc(TAutoPtr<IEventHandle>& ev) {
