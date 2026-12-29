@@ -13,7 +13,7 @@ void CheckAddTenant(TTenantTestRuntime &runtime, const TString &tenant, TEvLocal
     limit.SetCPU(cpu);
     limit.SetMemory(memory);
     limit.SetNetwork(network);
-    runtime.Send(IEventHandle::Create(MakeLocalID(runtime.GetNodeId(0)),
+    runtime.Send(IEventHandle::New(MakeLocalID(runtime.GetNodeId(0)),
                                   runtime.Sender,
                                   NActors::NewEvent<TEvLocal::TEvAddTenant>(tenant, limit)));
     TAutoPtr<IEventHandle> handle;

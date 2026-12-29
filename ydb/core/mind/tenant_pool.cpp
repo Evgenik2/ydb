@@ -826,12 +826,12 @@ public:
 
     void Handle(TEvents::TEvSubscribe::TPtr &ev, const TActorContext &ctx) {
         for (auto &pr : DomainTenantPools)
-            ctx.Send(IEventHandle::Create(pr.second, ev->Sender, NActors::NewEvent<TEvents::TEvSubscribe>()));
+            ctx.Send(IEventHandle::New(pr.second, ev->Sender, NActors::NewEvent<TEvents::TEvSubscribe>()));
     }
 
     void Handle(TEvents::TEvUnsubscribe::TPtr &ev, const TActorContext &ctx) {
         for (auto &pr : DomainTenantPools)
-            ctx.Send(IEventHandle::Create(pr.second, ev->Sender, NActors::NewEvent<TEvents::TEvUnsubscribe>()));
+            ctx.Send(IEventHandle::New(pr.second, ev->Sender, NActors::NewEvent<TEvents::TEvUnsubscribe>()));
     }
 
     void Handle(TEvLocal::TEvLocalDrainNode::TPtr &ev, const TActorContext &ctx) {

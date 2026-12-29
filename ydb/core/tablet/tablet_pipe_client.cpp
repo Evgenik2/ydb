@@ -925,7 +925,7 @@ namespace NTabletPipe {
     }
 
     void SendData(TActorId self, TActorId clientId, IEventBase *payload, ui64 cookie, NWilson::TTraceId traceId) {
-        auto ev = IEventHandle::Create(clientId, self, payload, 0, cookie, nullptr, std::move(traceId));
+        auto ev = IEventHandle::New(clientId, self, payload, 0, cookie, nullptr, std::move(traceId));
         ev->Rewrite(TEvTabletPipe::EvSend, clientId);
         TActivationContext::Send(ev);
     }
@@ -937,7 +937,7 @@ namespace NTabletPipe {
     void SendDataWithSeqNo(TActorId self, TActorId clientId, IEventBase *payload, ui64 seqNo, ui64 cookie, NWilson::TTraceId traceId) {
         auto event = NActors::MakeEventUnique<TEvTabletPipe::TEvMessage>(self, THolder<IEventBase>(payload));
         event->SetSeqNo(seqNo);
-        TActivationContext::Send(IEventHandle::Create(clientId, self, event.release(), 0, cookie, nullptr, std::move(traceId)));
+        TActivationContext::Send(IEventHandle::New(clientId, self, event.release(), 0, cookie, nullptr, std::move(traceId)));
     }
 
     void SendData(TActorId self, TActorId clientId, ui32 eventType, TIntrusivePtr<TEventSerializedData> buffer, ui64 cookie, NWilson::TTraceId traceId) {
@@ -947,7 +947,7 @@ namespace NTabletPipe {
     }
 
     void SendData(const TActorContext& ctx, const TActorId& clientId, IEventBase* payload, ui64 cookie, NWilson::TTraceId traceId) {
-        auto ev = IEventHandle::Create(clientId, ctx.SelfID, payload, 0, cookie, nullptr, std::move(traceId));
+        auto ev = IEventHandle::New(clientId, ctx.SelfID, payload, 0, cookie, nullptr, std::move(traceId));
         ev->Rewrite(TEvTabletPipe::EvSend, clientId);
         ctx.Send(ev);
     }

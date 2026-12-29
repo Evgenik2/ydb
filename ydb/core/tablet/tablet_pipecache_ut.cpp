@@ -144,7 +144,7 @@ Y_UNIT_TEST_SUITE(TPipeCacheTest) {
 
         TActorId sender = runtime.AllocateEdgeActor();
 
-        runtime.Send(IEventHandle::Create(cacheActor, sender, NActors::NewEvent<TEvPipeCache::TEvGetTabletNode>(TTestTxConfig::TxTablet0)));
+        runtime.Send(IEventHandle::New(cacheActor, sender, NActors::NewEvent<TEvPipeCache::TEvGetTabletNode>(TTestTxConfig::TxTablet0)));
         auto ev1 = runtime.GrabEdgeEventRethrow<TEvPipeCache::TEvGetTabletNodeResult>(sender);
         UNIT_ASSERT_VALUES_EQUAL(ev1->Get()->TabletId, TTestTxConfig::TxTablet0);
         UNIT_ASSERT_VALUES_EQUAL(ev1->Get()->NodeId, 0);
@@ -160,7 +160,7 @@ Y_UNIT_TEST_SUITE(TPipeCacheTest) {
             runtime.DispatchEvents(options);
         }
 
-        runtime.Send(IEventHandle::Create(cacheActor, sender, NActors::NewEvent<TEvPipeCache::TEvGetTabletNode>(TTestTxConfig::TxTablet0)));
+        runtime.Send(IEventHandle::New(cacheActor, sender, NActors::NewEvent<TEvPipeCache::TEvGetTabletNode>(TTestTxConfig::TxTablet0)));
         auto ev2 = runtime.GrabEdgeEventRethrow<TEvPipeCache::TEvGetTabletNodeResult>(sender);
         UNIT_ASSERT_VALUES_EQUAL(ev2->Get()->TabletId, TTestTxConfig::TxTablet0);
         UNIT_ASSERT_VALUES_EQUAL(ev2->Get()->NodeId, runtime.GetNodeId(0));

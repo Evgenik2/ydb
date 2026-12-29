@@ -99,7 +99,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
         }
 
         void SendResolve(const TActorId& sender, TFlags flags = {}, ui64 cookie = 0) {
-            Runtime.Send(IEventHandle::Create(Resolver, sender,
+            Runtime.Send(IEventHandle::New(Resolver, sender,
                 NActors::NewEvent<TEvTabletResolver::TEvForward>(TabletId, nullptr, flags), 0, cookie), 0, true);
         }
 
@@ -237,7 +237,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
         }
 
         TEvTablet::TEvReady::TPtr PromoteFollower(const TActorId& follower) {
-            Runtime.Send(IEventHandle::Create(follower, Sender, NActors::NewEvent<TEvTablet::TEvPromoteToLeader>(0,
+            Runtime.Send(IEventHandle::New(follower, Sender, NActors::NewEvent<TEvTablet::TEvPromoteToLeader>(0,
                 CreateTestTabletInfo(TabletId, TTabletTypes::Dummy))), 0, true);
             auto ready = Runtime.GrabEdgeEventRethrow<TEvTablet::TEvReady>(Sender, TDuration::Seconds(30));
             UNIT_ASSERT(ready);
@@ -296,7 +296,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
 
         void ReplyToLookup(const TEvStateStorage::TEvLookup::TPtr& request, NKikimrProto::EReplyStatus status,
                 const TActorId& reportedLeader, TVector<TEvStateStorage::TEvInfo::TFollowerInfo> followers = {}) {
-            Runtime.Send(IEventHandle::Create(Resolver, request->Recipient,
+            Runtime.Send(IEventHandle::New(Resolver, request->Recipient,
                 NActors::NewEvent<TEvStateStorage::TEvInfo>(status, TabletId, request->Get()->Cookie,
                     reportedLeader, TActorId{}, 1, 0, false, 0, TEvStateStorage::TSignature{}, std::move(followers)), 0, request->Cookie), 0, true);
         }
@@ -395,7 +395,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
 
         void EvictTablet() {
             const auto other = Runtime.AllocateEdgeActor();
-            Runtime.Send(IEventHandle::Create(Resolver, other,
+            Runtime.Send(IEventHandle::New(Resolver, other,
                 NActors::NewEvent<TEvTabletResolver::TEvForward>(TabletId + 1, nullptr)), 0, true);
             ExpectResolveError(other, TDuration::Seconds(5));
         }
@@ -584,7 +584,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
         UNIT_ASSERT(watch);
         UNIT_ASSERT(!watch->Get()->Record.GetWatchFollowers());
 
-        Runtime.Send(IEventHandle::Create(Resolver, Sender, NActors::NewEvent<TEvTabletResolver::TEvTabletProblem>(TabletId, reported)), 0, true);
+        Runtime.Send(IEventHandle::New(Resolver, Sender, NActors::NewEvent<TEvTabletResolver::TEvTabletProblem>(TabletId, reported)), 0, true);
         auto lookup = BlockResolverLookups();
         SendResolve(Sender);
         Runtime.WaitFor("queued leader lookup", [&] { return !lookup.empty(); }, TDuration::Seconds(5));
@@ -752,7 +752,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
         auto lookup = BlockResolverInfo();
         const auto waiting = RequestLookupContaining(lookup, follower);
         auto subscribe = BlockFollowerSubscriptions({follower});
-        Runtime.Send(IEventHandle::Create(Resolver, Sender,
+        Runtime.Send(IEventHandle::New(Resolver, Sender,
             NActors::NewEvent<TEvTabletResolver::TEvNodeProblem>(follower.NodeId(), epoch)), 0, true);
         lookup.Stop().Unblock();
         ExpectResolveError(waiting, TDuration::Seconds(5));
@@ -1036,7 +1036,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
         CheckRegisteredFollower(follower);
 
         auto renewed = ObserveActiveUpdate(follower);
-        Runtime.Send(IEventHandle::Create(Resolver, Sender,
+        Runtime.Send(IEventHandle::New(Resolver, Sender,
             NActors::NewEvent<TEvTabletResolver::TEvTabletProblem>(TabletId, follower)), 0, true);
         CheckRegisteredFollower(follower);
         UNIT_ASSERT_VALUES_EQUAL(Resolve(Follower(1))->Get()->Tablet, follower);
@@ -1150,7 +1150,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
         const auto follower = StartFollower(1);
         const auto restored = Runtime.GrabEdgeEventRethrow<TEvTablet::TEvRestored>(Sender);
         auto staleLookup = HideRegisteredFollowers();
-        Runtime.Send(IEventHandle::Create(Resolver, Sender, NActors::NewEvent<TEvTabletResolver::TEvTabletProblem>(TabletId, follower)), 0, true);
+        Runtime.Send(IEventHandle::New(Resolver, Sender, NActors::NewEvent<TEvTabletResolver::TEvTabletProblem>(TabletId, follower)), 0, true);
         UNIT_ASSERT_UNEQUAL(Resolve(Follower(1))->Get()->Status, NKikimrProto::OK);
 
         ReattachFollower(follower, restored->Get()->Generation);
@@ -1205,7 +1205,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
             return ev->Sender == promoted && ev->GetRecipientRewrite() == Resolver &&
                 ev->Get()->Record.GetState() == NKikimrTabletBase::TEvTabletStateUpdate::StateBooting;
         });
-        Runtime.Send(IEventHandle::Create(promoted, Sender, NActors::NewEvent<TEvTablet::TEvPromoteToLeader>(0,
+        Runtime.Send(IEventHandle::New(promoted, Sender, NActors::NewEvent<TEvTablet::TEvPromoteToLeader>(0,
             CreateTestTabletInfo(TabletId, TTabletTypes::Dummy))), 0, true);
         booting.Wait(TDuration::Seconds(5));
         SendResolve(Sender, Follower(1));
@@ -1281,7 +1281,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
             SendResolve(second, Follower(1));
             Runtime.WaitFor("second lookup", [&] { return !lookup.empty(); }, TDuration::Seconds(5));
             ReleaseLookupAndExpectPending(lookup, second);
-            Runtime.Send(IEventHandle::Create(Resolver, Sender,
+            Runtime.Send(IEventHandle::New(Resolver, Sender,
                 NActors::NewEvent<TEvTabletResolver::TEvTabletProblem>(TabletId, TActorId())), 0, true);
             ExpectResolveError(Sender, TDuration::Seconds(1));
             ExpectResolveError(second, TDuration::Seconds(1));
@@ -1733,7 +1733,7 @@ Y_UNIT_TEST_SUITE(TabletState) {
         }
 
         // Disconnect nodes
-        runtime.Send(IEventHandle::Create(runtime.GetInterconnectProxy(0, 1), TActorId(), NActors::NewEvent<TEvInterconnect::TEvDisconnect>()), 0, true);
+        runtime.Send(IEventHandle::New(runtime.GetInterconnectProxy(0, 1), TActorId(), NActors::NewEvent<TEvInterconnect::TEvDisconnect>()), 0, true);
 
         // Disconnect notification for FlagSubscribeOnSession
         {

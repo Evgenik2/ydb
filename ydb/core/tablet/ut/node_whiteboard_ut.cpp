@@ -32,7 +32,7 @@ struct TTestEnv {
 
     void ReportHealth(const TActorId& sender, ui64 round, bool isBuffer,
             TDDiskState::EComponentStatus status, TDuration lifetime, TString reason = {}, TString storagePoolName = {}) {
-        Runtime.Send(IEventHandle::Create(Board, sender, NActors::NewEvent<TEvWhiteboard::TEvDDiskHealthUpdate>(
+        Runtime.Send(IEventHandle::New(Board, sender, NActors::NewEvent<TEvWhiteboard::TEvDDiskHealthUpdate>(
             PDiskId, SlotId, round, isBuffer, status, std::move(reason), lifetime, std::move(storagePoolName))));
     }
 
@@ -48,11 +48,11 @@ struct TTestEnv {
         update->Record.SetAvailableSize(768);
         update->Record.SetTotalSize(1024);
         update->Record.SetStoragePoolName("ddisk-pool");
-        Runtime.Send(IEventHandle::Create(Board, sender, update));
+        Runtime.Send(IEventHandle::New(Board, sender, update));
     }
 
     void Delete(const TActorId& sender, ui64 round, bool isBuffer) {
-        Runtime.Send(IEventHandle::Create(Board, sender,
+        Runtime.Send(IEventHandle::New(Board, sender,
             NActors::NewEvent<TEvWhiteboard::TEvDDiskStateDelete>(PDiskId, SlotId, round, isBuffer)));
     }
 

@@ -12,7 +12,7 @@ void CheckAddTenant(TTenantTestRuntime &runtime, const TString &tenant, TEvLocal
     limit.SetCPU(cpu);
     limit.SetMemory(memory);
     limit.SetNetwork(network);
-    runtime.Send(IEventHandle::Create(MakeLocalID(runtime.GetNodeId(0)),
+    runtime.Send(IEventHandle::New(MakeLocalID(runtime.GetNodeId(0)),
                                   runtime.Sender,
                                   NActors::NewEvent<TEvLocal::TEvAddTenant>(tenant, limit)));
     TAutoPtr<IEventHandle> handle;
@@ -41,7 +41,7 @@ void CheckAlterTenant(TTenantTestRuntime &runtime, const TString &tenant, TEvLoc
     limit.SetCPU(cpu);
     limit.SetMemory(memory);
     limit.SetNetwork(network);
-    runtime.Send(IEventHandle::Create(MakeLocalID(runtime.GetNodeId(0)),
+    runtime.Send(IEventHandle::New(MakeLocalID(runtime.GetNodeId(0)),
                                   runtime.Sender,
                                   NActors::NewEvent<TEvLocal::TEvAlterTenant>(tenant, limit)));
     TAutoPtr<IEventHandle> handle;
@@ -96,15 +96,15 @@ Y_UNIT_TEST_SUITE(TLocalTests) {
         limit.SetMemory(1);
         limit.SetNetwork(1);
 
-        runtime.Send(IEventHandle::Create(MakeLocalID(runtime.GetNodeId(0)),
+        runtime.Send(IEventHandle::New(MakeLocalID(runtime.GetNodeId(0)),
                                       runtime.Sender,
                                       NActors::NewEvent<TEvLocal::TEvAddTenant>(TENANT1_1_NAME, limit)));
         runtime.GrabEdgeEventRethrow<TEvents::TEvWakeup>(handle);
 
-        runtime.Send(IEventHandle::Create(MakeLocalID(runtime.GetNodeId(0)),
+        runtime.Send(IEventHandle::New(MakeLocalID(runtime.GetNodeId(0)),
                                       runtime.Sender,
                                       NActors::NewEvent<TEvLocal::TEvAddTenant>(TENANT1_1_NAME, limit)));
-        runtime.Send(IEventHandle::Create(MakeLocalID(runtime.GetNodeId(0)),
+        runtime.Send(IEventHandle::New(MakeLocalID(runtime.GetNodeId(0)),
                                       runtime.Sender,
                                       NActors::NewEvent<TEvLocal::TEvAddTenant>(TENANT1_2_NAME, limit)));
         runtime.GrabEdgeEventRethrow<TEvents::TEvWakeup>(handle);
@@ -140,17 +140,17 @@ Y_UNIT_TEST_SUITE(TLocalTests) {
         limit.SetMemory(1);
         limit.SetNetwork(1);
 
-        runtime.Send(IEventHandle::Create(MakeLocalID(runtime.GetNodeId(0)),
+        runtime.Send(IEventHandle::New(MakeLocalID(runtime.GetNodeId(0)),
                                       runtime.Sender,
                                       NActors::NewEvent<TEvLocal::TEvAddTenant>(TENANT1_1_NAME, limit)));
         runtime.GrabEdgeEventRethrow<TEvents::TEvWakeup>(handle);
 
-        runtime.Send(IEventHandle::Create(MakeLocalID(runtime.GetNodeId(0)),
+        runtime.Send(IEventHandle::New(MakeLocalID(runtime.GetNodeId(0)),
                                       runtime.Sender,
                                       NActors::NewEvent<TEvLocal::TEvAddTenant>(TENANT1_2_NAME, limit)));
         runtime.GrabEdgeEventRethrow<TEvents::TEvWakeup>(handle);
 
-        runtime.Send(IEventHandle::Create(MakeLocalID(runtime.GetNodeId(0)),
+        runtime.Send(IEventHandle::New(MakeLocalID(runtime.GetNodeId(0)),
                                       runtime.Sender,
                                       NActors::NewEvent<TEvLocal::TEvRemoveTenant>(TENANT1_1_NAME)));
 

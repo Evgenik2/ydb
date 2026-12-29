@@ -115,7 +115,7 @@ public:
         config->RingGroups.at(1).State = DISCONNECTED;
         BoardConfig = config;
         for (ui32 nodeIndex = 0; nodeIndex < Runtime.GetNodeCount(); ++nodeIndex) {
-            Runtime.Send(IEventHandle::Create(MakeStateStorageProxyID(), {}, NActors::NewEvent<TEvStateStorage::TEvUpdateGroupConfig>(config, config, config)),
+            Runtime.Send(IEventHandle::New(MakeStateStorageProxyID(), {}, NActors::NewEvent<TEvStateStorage::TEvUpdateGroupConfig>(config, config, config)),
                          nodeIndex,
                          true);
         }
@@ -174,7 +174,7 @@ public:
     }
 
     void SendBoardInfo(const TActorId& sender, EBoardStatus status) {
-        Runtime.Send(IEventHandle::Create(Exchanger, sender, NActors::NewEvent<TEvStateStorage::TEvBoardInfo>(status, BoardPath), 0, InjectedCookie), 0, true);
+        Runtime.Send(IEventHandle::New(Exchanger, sender, NActors::NewEvent<TEvStateStorage::TEvBoardInfo>(status, BoardPath), 0, InjectedCookie), 0, true);
     }
 
     void SendBoardUpdate(const TActorId& sender, EBoardStatus status) {
@@ -184,7 +184,7 @@ public:
             ActorIdToProto(Peer, info.MutableOwner());
             update->Updates.emplace(Peer, TEvStateStorage::TBoardInfoEntry{info.SerializeAsString(), false});
         }
-        Runtime.Send(IEventHandle::Create(Exchanger, sender, update, 0, InjectedCookie), 0, true);
+        Runtime.Send(IEventHandle::New(Exchanger, sender, update, 0, InjectedCookie), 0, true);
     }
 
     TTestBasicRuntime Runtime;

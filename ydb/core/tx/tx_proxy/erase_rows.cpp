@@ -163,7 +163,7 @@ namespace {
             ctx.Send(SchemeCache, NActors::NewEvent<TEvTxProxySchemeCache::TEvNavigateKeySet>(request));
 
             TimeoutTimerActorId = CreateLongTimer(ctx, Timeout,
-                IEventHandle::Create(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>(TimeoutWakeupTag)));
+                IEventHandle::New(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>(TimeoutWakeupTag)));
 
             Become(&TThis::StateWaitResolveTable);
         }

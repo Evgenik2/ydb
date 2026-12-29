@@ -113,7 +113,7 @@ public:
 
         // Schedule execution timeout
         {
-            THolder<IEventHandle> wakeupEv = THolder(IEventHandle::Create(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>()));
+            THolder<IEventHandle> wakeupEv = THolder(IEventHandle::New(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvents::TEvWakeup>()));
             ExecTimeoutCookieHolder.Reset(ISchedulerCookie::Make2Way());
 
             CreateLongTimer(ctx, ExecTimeoutPeriod, wakeupEv, AppData(ctx)->SystemPoolId, ExecTimeoutCookieHolder.Get());

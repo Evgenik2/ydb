@@ -49,7 +49,7 @@ class TBoardSubscriberTestBase : public NUnitTest::TTestBase {
             IEventBase* ev,
             ui32 nodeIdx,
             bool viaActorSystem = false) {
-        Context->Send(IEventHandle::Create(recipient, sender, ev, 0, 0), nodeIdx, viaActorSystem);
+        Context->Send(IEventHandle::New(recipient, sender, ev, 0, 0), nodeIdx, viaActorSystem);
     }
 
     void KillPublisher(const TActorId& owner, const TActorId& publisher, ui32 nodeIdx) {

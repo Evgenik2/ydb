@@ -106,13 +106,13 @@ Y_UNIT_TEST_SUITE(TTabletResolver) {
     THolder<TEvTabletResolver::TEvForwardResult> DoResolveTablet(TTestBasicRuntime& runtime, ui64 tabletId,
             TEvTabletResolver::TEvForward::TResolveFlags flags = {}) {
         const TActorId edge = runtime.AllocateEdgeActor();
-        runtime.Send(IEventHandle::Create(MakeTabletResolverID(), edge, NActors::NewEvent<TEvTabletResolver::TEvForward>(tabletId, nullptr, flags)));
+        runtime.Send(IEventHandle::New(MakeTabletResolverID(), edge, NActors::NewEvent<TEvTabletResolver::TEvForward>(tabletId, nullptr, flags)));
         auto ev = runtime.GrabEdgeEventRethrow<TEvTabletResolver::TEvForwardResult>(edge);
         return std::move(ev->Release());
     }
 
     void DoSendNodeProblem(TTestBasicRuntime& runtime, ui32 nodeId, ui64 problemEpoch) {
-        runtime.Send(IEventHandle::Create(MakeTabletResolverID(), TActorId(), NActors::NewEvent<TEvTabletResolver::TEvNodeProblem>(nodeId, problemEpoch)));
+        runtime.Send(IEventHandle::New(MakeTabletResolverID(), TActorId(), NActors::NewEvent<TEvTabletResolver::TEvNodeProblem>(nodeId, problemEpoch)));
     }
 
     Y_UNIT_TEST(ReadyFollowerSurvivesOlderNodeProblem) {

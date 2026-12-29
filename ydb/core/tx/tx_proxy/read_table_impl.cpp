@@ -1492,7 +1492,7 @@ private:
                 state.RefreshTimer = CreateLongTimer(
                     ctx,
                     SNAPSHOT_TIMEOUT / 2,
-                    IEventHandle::Create(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvPrivate::TEvRefreshShard>(shardId, ++state.RefreshSeqNo)));
+                    IEventHandle::New(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvPrivate::TEvRefreshShard>(shardId, ++state.RefreshSeqNo)));
 
                 if (state.ShardPosition == ShardList.end()) {
                     // We don't want to read from this shard at this time
@@ -2518,7 +2518,7 @@ private:
         state.RetryTimer = CreateLongTimer(
                 ctx,
                 delay,
-                IEventHandle::Create(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvPrivate::TEvRetryShard>(shardId, state.RetrySeqNo)));
+                IEventHandle::New(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvPrivate::TEvRetryShard>(shardId, state.RetrySeqNo)));
         return true;
     }
 
@@ -2575,7 +2575,7 @@ private:
         state.RefreshTimer = CreateLongTimer(
             ctx,
             SNAPSHOT_TIMEOUT / 2,
-            IEventHandle::Create(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvPrivate::TEvRefreshShard>(state.ShardId, ++state.RefreshSeqNo)));
+            IEventHandle::New(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvPrivate::TEvRefreshShard>(state.ShardId, ++state.RefreshSeqNo)));
     }
 
     void ScheduleRefreshShardRetry(TShardState& state, const TActorContext& ctx) {
@@ -2583,7 +2583,7 @@ private:
         state.RefreshTimer = CreateLongTimer(
             ctx,
             state.SelectNextRefreshDelay(),
-            IEventHandle::Create(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvPrivate::TEvRefreshShard>(state.ShardId, ++state.RefreshSeqNo)));
+            IEventHandle::New(ctx.SelfID, ctx.SelfID, NActors::NewEvent<TEvPrivate::TEvRefreshShard>(state.ShardId, ++state.RefreshSeqNo)));
     }
 
     void HandleRefreshShard(TEvPrivate::TEvRefreshShard::TPtr& ev, const TActorContext&) {

@@ -565,7 +565,7 @@ class TTabletGuardian : public TActorBootstrapped<TTabletGuardian> {
         } else {
             TActivationContext::Schedule(
                 delay,
-                IEventHandle::Create(proxyActorID, SelfId(), NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId, initial), IEventHandle::FlagTrackDelivery)
+                IEventHandle::New(proxyActorID, SelfId(), NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId, initial), IEventHandle::FlagTrackDelivery)
             );
         }
 

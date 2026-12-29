@@ -39,7 +39,7 @@ void CheckGuardianRegistration(ERegistrationFailure failure) {
     const TActorId follower = runtime.AllocateEdgeActor();
     const TActorId followerTablet = runtime.AllocateEdgeActor();
 
-    runtime.Send(IEventHandle::Create(MakeStateStorageProxyID(), edge, NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId)));
+    runtime.Send(IEventHandle::New(MakeStateStorageProxyID(), edge, NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId)));
     auto resolved = runtime.GrabEdgeEvent<TEvStateStorage::TEvResolveReplicasList>(edge);
     const auto replicas = resolved->Get()->GetPlainReplicas();
     UNIT_ASSERT(!replicas.empty());
@@ -162,7 +162,7 @@ void CheckGuardianGracePeriod(EGracePeriodScenario scenario) {
     const TActorId edge = runtime.AllocateEdgeActor();
     const TActorId follower = runtime.AllocateEdgeActor();
     const TActorId followerTablet = runtime.AllocateEdgeActor();
-    runtime.Send(IEventHandle::Create(MakeStateStorageProxyID(), edge, NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId)));
+    runtime.Send(IEventHandle::New(MakeStateStorageProxyID(), edge, NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId)));
     auto resolved = runtime.GrabEdgeEvent<TEvStateStorage::TEvResolveReplicasList>(edge);
     const auto replicas = resolved->Get()->GetPlainReplicas();
     UNIT_ASSERT_VALUES_EQUAL(replicas.size(), 3);
@@ -195,7 +195,7 @@ void CheckGuardianGracePeriod(EGracePeriodScenario scenario) {
             if (disconnected) {
                 // Interconnect reports the disconnect before the undelivered request.
                 const ui32 nodeId = ev->Recipient.NodeId();
-                runtime.SendAsync(IEventHandle::Create(ev->Sender, TActorId(),
+                runtime.SendAsync(IEventHandle::New(ev->Sender, TActorId(),
                     NActors::NewEvent<TEvInterconnect::TEvNodeDisconnected>(nodeId), 0, ev->Cookie));
             }
             runtime.SendAsync(IEventHandle::ForwardOnNondelivery(TAutoPtr<IEventHandle>(ev.Release()),
@@ -238,7 +238,7 @@ void CheckGuardianGracePeriod(EGracePeriodScenario scenario) {
 
         // The replacement can register without clearing a missing report from its predecessor.
         unavailableReplicas.front() = replicas[1];
-        runtime.Send(IEventHandle::Create(guardian, follower,
+        runtime.Send(IEventHandle::New(guardian, follower,
             NActors::NewEvent<TEvTablet::TEvFollowerUpdateState>(false, follower, followerTablet)));
         runtime.WaitFor("the replacement child to register", [&] {
             return pingedChildren.contains(children.at(replicas[0]));
@@ -266,7 +266,7 @@ void CheckGuardianGracePeriod(EGracePeriodScenario scenario) {
         failures.clear();
         outageFrom = runtime.GetCurrentMonotonicTime();
         // Changing the initial candidate state makes every child register again.
-        runtime.Send(IEventHandle::Create(guardian, follower,
+        runtime.Send(IEventHandle::New(guardian, follower,
             NActors::NewEvent<TEvTablet::TEvFollowerUpdateState>(false, follower, followerTablet)));
     }
 
@@ -313,7 +313,7 @@ Y_UNIT_TEST_SUITE(TStateStorageGuardian) {
         const TActorId leader = runtime.AllocateEdgeActor();
         const TActorId tabletLeader = runtime.AllocateEdgeActor();
 
-        runtime.Send(IEventHandle::Create(MakeStateStorageProxyID(), edge, NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId)));
+        runtime.Send(IEventHandle::New(MakeStateStorageProxyID(), edge, NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId)));
         auto resolved = runtime.GrabEdgeEvent<TEvStateStorage::TEvResolveReplicasList>(edge);
         const auto replicas = resolved->Get()->GetPlainReplicas();
         UNIT_ASSERT_GE(replicas.size(), 2u);
@@ -369,7 +369,7 @@ Y_UNIT_TEST_SUITE(TStateStorageGuardian) {
         const TActorId leader = runtime.AllocateEdgeActor();
         const TActorId tabletLeader = runtime.AllocateEdgeActor();
 
-        runtime.Send(IEventHandle::Create(MakeStateStorageProxyID(), edge, NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId)));
+        runtime.Send(IEventHandle::New(MakeStateStorageProxyID(), edge, NActors::NewEvent<TEvStateStorage::TEvResolveReplicas>(tabletId)));
         auto resolved = runtime.GrabEdgeEvent<TEvStateStorage::TEvResolveReplicasList>(edge);
         const auto replicas = resolved->Get()->GetPlainReplicas();
         UNIT_ASSERT_GE(replicas.size(), 2u);

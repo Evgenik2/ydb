@@ -292,7 +292,7 @@ void TDynamicNameserver::ReplaceNameserverSetup(TIntrusivePtr<TTableNameserverSe
         StaticConfig = std::move(newStaticConfig);
         InvalidateListNodesCache();
         for (const auto& [subscriber, onlyAliveDynamicNodes] : StaticNodeChangeSubscribers) {
-            TActivationContext::Send(IEventHandle::Create(SelfId(), subscriber,
+            TActivationContext::Send(IEventHandle::New(SelfId(), subscriber,
                 NActors::NewEvent<TEvInterconnect::TEvListNodes>(false, onlyAliveDynamicNodes)));
         }
         UpdateCounters();

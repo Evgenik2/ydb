@@ -41,7 +41,7 @@ namespace {
                 return;
             }
             auto* result = NActors::NewEvent<TEvBlobStorage::TEvDiscoverResult>(latestId, 0, latestBody);
-            runtime.Send(IEventHandle::Create(ev->Sender, ev->Recipient, result, 0, ev->Cookie), 0, true);
+            runtime.Send(IEventHandle::New(ev->Sender, ev->Recipient, result, 0, ev->Cookie), 0, true);
             ev.Reset();
         });
 
@@ -62,7 +62,7 @@ namespace {
                 const TLogoBlobID malformedId(tabletId, 1, 1, 0, malformedBody.size(), cookie);
                 result->Responses.emplace_back(malformedId, malformedBody);
             }
-            runtime.Send(IEventHandle::Create(ev->Sender, ev->Recipient, result, 0, ev->Cookie), 0, true);
+            runtime.Send(IEventHandle::New(ev->Sender, ev->Recipient, result, 0, ev->Cookie), 0, true);
             ev.Reset();
         });
 

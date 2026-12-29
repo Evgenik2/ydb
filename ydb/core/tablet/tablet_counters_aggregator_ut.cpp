@@ -76,7 +76,7 @@ void TestHeavy(const ui32 v, ui32 numWorkers) {
             nodes->emplace_back(TEvInterconnect::TNodeInfo(i, "::", "localhost", "localhost", 1234, TNodeLocation()));
         }
         THolder<TEvInterconnect::TEvNodesInfo> nodesInfo = THolder(NActors::NewEvent<TEvInterconnect::TEvNodesInfo>(nodes));
-        runtime.Send(NActors::IEventHandle::Create(a, edge, nodesInfo.Release()), 0, true);
+        runtime.Send(NActors::IEventHandle::New(a, edge, nodesInfo.Release()), 0, true);
     }
 
     for (auto i = 1; i <= NODES; ++i) {
@@ -151,21 +151,21 @@ Y_UNIT_TEST_SUITE(TTabletCountersAggregator) {
             auto appCounters = AppCounters->MakeDiffForAggr(*AppCountersBaseline);
             AppCounters->RememberCurrentStateAsBaseline(*AppCountersBaseline);
 
-            runtime.Send(IEventHandle::Create(aggregatorId, sender, NActors::NewEvent<TEvTabletCounters::TEvTabletAddCounters>(
+            runtime.Send(IEventHandle::New(aggregatorId, sender, NActors::NewEvent<TEvTabletCounters::TEvTabletAddCounters>(
                 CounterEventsInFlight, TabletId, TabletType, TenantPathId, executorCounters, appCounters, FollowerId)));
 
             // force recalc
-            runtime.Send(IEventHandle::Create(aggregatorId, sender, NActors::NewEvent<NActors::TEvents::TEvWakeup>()));
+            runtime.Send(IEventHandle::New(aggregatorId, sender, NActors::NewEvent<NActors::TEvents::TEvWakeup>()));
         }
 
         void ForgetTablet(TTestBasicRuntime& runtime, const TActorId& aggregatorId, const TActorId& sender) {
-            runtime.Send(IEventHandle::Create(
+            runtime.Send(IEventHandle::New(
                 aggregatorId,
                 sender,
                 NActors::NewEvent<TEvTabletCounters::TEvTabletCountersForgetTablet>(TabletId, TabletType, TenantPathId, FollowerId)));
 
             // force recalc
-            runtime.Send(IEventHandle::Create(aggregatorId, sender, NActors::NewEvent<NActors::TEvents::TEvWakeup>()));
+            runtime.Send(IEventHandle::New(aggregatorId, sender, NActors::NewEvent<NActors::TEvents::TEvWakeup>()));
         }
 
         void SetSimpleCount(const char* name, ui64 count) {
@@ -824,7 +824,7 @@ Y_UNIT_TEST_SUITE(TTabletCountersAggregator) {
         TTestHttpRequest httpReq(HTTP_METHOD_GET, "/actors/tablet_counters_aggregator/search");
         httpReq.CgiParameters.emplace("name", "JustCount1");
         NMonitoring::TMonService2HttpRequest monReq(nullptr, &httpReq, nullptr, nullptr, "/search", nullptr);
-        runtime.Send(IEventHandle::Create(aggregatorId, edge, NActors::NewEvent<NMon::TEvHttpInfo>(monReq)));
+        runtime.Send(IEventHandle::New(aggregatorId, edge, NActors::NewEvent<NMon::TEvHttpInfo>(monReq)));
 
         TAutoPtr<IEventHandle> handle;
         auto* resp = runtime.GrabEdgeEvent<NMon::TEvHttpInfoRes>(handle);
@@ -875,7 +875,7 @@ Y_UNIT_TEST_SUITE(TTabletLabeledCountersAggregator) {
             nodes->emplace_back(TEvInterconnect::TNodeInfo(2, "::", "localhost", "localhost", 1234, TNodeLocation()));
             nodes->emplace_back(TEvInterconnect::TNodeInfo(3, "::", "localhost", "localhost", 1234, TNodeLocation()));
             THolder<TEvInterconnect::TEvNodesInfo> nodesInfo = THolder(NActors::NewEvent<TEvInterconnect::TEvNodesInfo>(nodes));
-            runtime.Send(NActors::IEventHandle::Create(a, edge, nodesInfo.Release()), 0, true);
+            runtime.Send(NActors::IEventHandle::New(a, edge, nodesInfo.Release()), 0, true);
         }
 
         {
@@ -983,7 +983,7 @@ Y_UNIT_TEST_SUITE(TTabletLabeledCountersAggregator) {
             nodes->emplace_back(TEvInterconnect::TNodeInfo(2, "::", "localhost", "localhost", 1234, TNodeLocation()));
             nodes->emplace_back(TEvInterconnect::TNodeInfo(3, "::", "localhost", "localhost", 1234, TNodeLocation()));
             THolder<TEvInterconnect::TEvNodesInfo> nodesInfo = THolder(NActors::NewEvent<TEvInterconnect::TEvNodesInfo>(nodes));
-            runtime.Send(NActors::IEventHandle::Create(a, edge, nodesInfo.Release()), 0, true);
+            runtime.Send(NActors::IEventHandle::New(a, edge, nodesInfo.Release()), 0, true);
         }
 
         {
@@ -1060,7 +1060,7 @@ Y_UNIT_TEST_SUITE(TTabletLabeledCountersAggregator) {
             nodes->emplace_back(TEvInterconnect::TNodeInfo(2, "::", "localhost", "localhost", 1234, TNodeLocation()));
             nodes->emplace_back(TEvInterconnect::TNodeInfo(3, "::", "localhost", "localhost", 1234, TNodeLocation()));
             THolder<TEvInterconnect::TEvNodesInfo> nodesInfo = THolder(NActors::NewEvent<TEvInterconnect::TEvNodesInfo>(nodes));
-            runtime.Send(NActors::IEventHandle::Create(a, edge, nodesInfo.Release()), 0, true);
+            runtime.Send(NActors::IEventHandle::New(a, edge, nodesInfo.Release()), 0, true);
         }
 
         NPrivate::TDbLabeledCounters PQCounters;
@@ -1399,7 +1399,7 @@ Y_UNIT_TEST_SUITE(TTabletCountersAggregatorDetailedMetrics) {
         void SendTableInfo(TEnv& env) {
             const TActorId aggregatorId = env.GetAggregatorId(FollowerId);
 
-            env.Runtime.Send(IEventHandle::Create(aggregatorId, env.Edge,
+            env.Runtime.Send(IEventHandle::New(aggregatorId, env.Edge,
                 NActors::NewEvent<TEvTabletCounters::TEvTabletSetTableInfo>(
                     TabletId, TENANT_PATH_ID, FollowerId, TableId, TABLE_PATH,
                     SchemaVersion, MetricsLevel)));
@@ -1414,13 +1414,13 @@ Y_UNIT_TEST_SUITE(TTabletCountersAggregatorDetailedMetrics) {
 
             const TActorId aggregatorId = env.GetAggregatorId(FollowerId);
 
-            env.Runtime.Send(IEventHandle::Create(aggregatorId, env.Edge,
+            env.Runtime.Send(IEventHandle::New(aggregatorId, env.Edge,
                 NActors::NewEvent<TEvTabletCounters::TEvTabletAddCounters>(
                     CounterEventsInFlight, TabletId, TABLET_TYPE, TENANT_PATH_ID,
                     executorCounters, appCounters, FollowerId)));
 
             // force recalc
-            env.Runtime.Send(IEventHandle::Create(aggregatorId, env.Edge, NActors::NewEvent<TEvents::TEvWakeup>()));
+            env.Runtime.Send(IEventHandle::New(aggregatorId, env.Edge, NActors::NewEvent<TEvents::TEvWakeup>()));
         }
 
         /**
@@ -1435,12 +1435,12 @@ Y_UNIT_TEST_SUITE(TTabletCountersAggregatorDetailedMetrics) {
         void SendForget(TEnv& env) {
             const TActorId aggregatorId = env.GetAggregatorId(FollowerId);
 
-            env.Runtime.Send(IEventHandle::Create(aggregatorId, env.Edge,
+            env.Runtime.Send(IEventHandle::New(aggregatorId, env.Edge,
                 NActors::NewEvent<TEvTabletCounters::TEvTabletCountersForgetTablet>(
                     TabletId, TABLET_TYPE, TENANT_PATH_ID, FollowerId)));
 
             // force recalc
-            env.Runtime.Send(IEventHandle::Create(aggregatorId, env.Edge, NActors::NewEvent<TEvents::TEvWakeup>()));
+            env.Runtime.Send(IEventHandle::New(aggregatorId, env.Edge, NActors::NewEvent<TEvents::TEvWakeup>()));
         }
 
         const ui64 TabletId;
@@ -1905,9 +1905,9 @@ Y_UNIT_TEST_SUITE(TTabletCountersAggregatorDetailedMetrics) {
         UNIT_ASSERT(PackRole(env, false /* follower */).Exists(Leaf(1000, 0)));
         UNIT_ASSERT(PackRole(env, true /* follower */).Exists(Leaf(1000, 1)));
 
-        env.Runtime.Send(IEventHandle::Create(env.LeaderAggregatorId, env.Edge,
+        env.Runtime.Send(IEventHandle::New(env.LeaderAggregatorId, env.Edge,
             NActors::NewEvent<TEvTabletCounters::TEvRemoveDatabase>(DATABASE_PATH, TENANT_PATH_ID)));
-        env.Runtime.Send(IEventHandle::Create(env.FollowerAggregatorId, env.Edge,
+        env.Runtime.Send(IEventHandle::New(env.FollowerAggregatorId, env.Edge,
             NActors::NewEvent<TEvTabletCounters::TEvRemoveDatabase>(DATABASE_PATH, TENANT_PATH_ID)));
         env.Runtime.SimulateSleep(TDuration::MilliSeconds(1));
 
@@ -1938,7 +1938,7 @@ Y_UNIT_TEST_SUITE(TTabletCountersAggregatorDetailedMetrics) {
         follower.SendUpdate(env);
         ReportCounters(env, {&leader, &follower});
 
-        env.Runtime.Send(IEventHandle::Create(env.LeaderAggregatorId, env.Edge,
+        env.Runtime.Send(IEventHandle::New(env.LeaderAggregatorId, env.Edge,
             NActors::NewEvent<TEvTabletCounters::TEvRemoveDatabase>(DATABASE_PATH, TENANT_PATH_ID)));
         env.Runtime.SimulateSleep(TDuration::MilliSeconds(1));
 
@@ -2172,7 +2172,7 @@ Y_UNIT_TEST_SUITE(TTabletCountersAggregatorDetailedMetrics) {
         // The tablet reports a new identity at another path — an ESchemeOpMoveTable
         // rename, seen from here as the very same tablet now reporting a different
         // TablePath — and sends no counters at all afterwards
-        env.Runtime.Send(IEventHandle::Create(env.GetAggregatorId(tablet.FollowerId), env.Edge,
+        env.Runtime.Send(IEventHandle::New(env.GetAggregatorId(tablet.FollowerId), env.Edge,
             NActors::NewEvent<TEvTabletCounters::TEvTabletSetTableInfo>(
                 tablet.TabletId, TENANT_PATH_ID, tablet.FollowerId, tablet.TableId,
                 RENAMED_TABLE_PATH, tablet.SchemaVersion, tablet.MetricsLevel)));

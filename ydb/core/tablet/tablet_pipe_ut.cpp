@@ -850,7 +850,7 @@ Y_UNIT_TEST_SUITE(TTabletPipeTest) {
 
         TActorId proxy = runtime.GetInterconnectProxy(0, 1);
         Y_ABORT_UNLESS(proxy);
-        runtime.Send(IEventHandle::Create(proxy, sender1, NActors::NewEvent<TEvInterconnect::TEvConnectNode>()), 0);
+        runtime.Send(IEventHandle::New(proxy, sender1, NActors::NewEvent<TEvInterconnect::TEvConnectNode>()), 0);
         TAutoPtr<IEventHandle> handle;
         runtime.GrabEdgeEvent<TEvInterconnect::TEvNodeConnected>(handle);
         auto sessionId = handle->Sender;
@@ -1042,7 +1042,7 @@ Y_UNIT_TEST_SUITE(TTabletPipeTest) {
         TActorId edge2 = runtime.AllocateEdgeActor(1);
 
         // Make an event that is from edge1 to edge2, but rewritten for edge1
-        auto event = IEventHandle::Create(edge2, edge1, NActors::NewEvent<TEvents::TEvWakeup>());
+        auto event = IEventHandle::New(edge2, edge1, NActors::NewEvent<TEvents::TEvWakeup>());
         event->Rewrite(TEvents::TSystem::Wakeup, edge1);
 
         // We send this event from node 1, which should be delivered to edge1
@@ -1400,13 +1400,13 @@ Y_UNIT_TEST_SUITE(TTabletPipeTest) {
         }
 
         void Hint(ui64 generation, bool fromOwner = true, TActorId tabletActor = {}) {
-            Runtime.Send(IEventHandle::Create(Client, fromOwner ? Owner : Stranger,
+            Runtime.Send(IEventHandle::New(Client, fromOwner ? Owner : Stranger,
                 NActors::NewEvent<TEvTabletPipe::TEvClientUpdateGeneration>(generation,
                     tabletActor ? tabletActor : ResolvedTabletActor)), 0, true);
         }
 
         void ReplyLookup(TActorId resolver, TActorId tabletActor) {
-            Runtime.Send(IEventHandle::Create(Client, resolver,
+            Runtime.Send(IEventHandle::New(Client, resolver,
                 NActors::NewEvent<TEvTabletResolver::TEvForwardResult>(TabletId, tabletActor, Server, Lookups)));
         }
 
@@ -1698,7 +1698,7 @@ Y_UNIT_TEST_SUITE(TTabletPipeTest) {
         auto sender2 = runtime.AllocateEdgeActor();
         for (int i = 0; i < 30; ++i) {
             // overload tablet resolver with unrelated queries
-            runtime.Send(IEventHandle::Create(MakeTabletResolverID(), TActorId(),
+            runtime.Send(IEventHandle::New(MakeTabletResolverID(), TActorId(),
                 NActors::NewEvent<TEvTabletResolver::TEvForward>(TTestTxConfig::TxTablet0 + 1 + i, nullptr)));
         }
         auto client2 = runtime.Register(NTabletPipe::CreateClient(sender2, TTestTxConfig::TxTablet0, NTabletPipe::TClientConfig{
@@ -1779,7 +1779,7 @@ Y_UNIT_TEST_SUITE(TTabletPipeTest) {
         auto sender2 = runtime.AllocateEdgeActor();
         for (int i = 0; i < 30; ++i) {
             // overload tablet resolver with unrelated queries
-            runtime.Send(IEventHandle::Create(MakeTabletResolverID(), TActorId(),
+            runtime.Send(IEventHandle::New(MakeTabletResolverID(), TActorId(),
                 NActors::NewEvent<TEvTabletResolver::TEvForward>(TTestTxConfig::TxTablet0 + 1 + i, nullptr)));
         }
         auto client2 = runtime.Register(NTabletPipe::CreateClient(sender2, TTestTxConfig::TxTablet0, NTabletPipe::TClientConfig{
@@ -1862,7 +1862,7 @@ Y_UNIT_TEST_SUITE(TTabletPipeTest) {
         auto sender2 = runtime.AllocateEdgeActor();
         for (int i = 0; i < 30; ++i) {
             // overload tablet resolver with unrelated queries
-            runtime.Send(IEventHandle::Create(MakeTabletResolverID(), TActorId(),
+            runtime.Send(IEventHandle::New(MakeTabletResolverID(), TActorId(),
                 NActors::NewEvent<TEvTabletResolver::TEvForward>(TTestTxConfig::TxTablet0 + 1 + i, nullptr)));
         }
         auto client2 = runtime.Register(NTabletPipe::CreateClient(sender2, TTestTxConfig::TxTablet0, NTabletPipe::TClientConfig{

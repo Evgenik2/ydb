@@ -241,7 +241,7 @@ namespace NTxMediator {
 
         TAutoPtr<IEventHandle> AfterRegister(const TActorId &self, const TActorId& parentId) override {
             Y_UNUSED(parentId);
-            return IEventHandle::Create(self, self, NActors::NewEvent<TEvents::TEvBootstrap>());
+            return IEventHandle::New(self, self, NActors::NewEvent<TEvents::TEvBootstrap>());
         }
 
         STFUNC(StateWork) {
