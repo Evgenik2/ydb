@@ -468,7 +468,7 @@ private:
     }
 
     TAutoPtr<IEventHandle> AfterRegister(const TActorId& self, const TActorId& parentId) override {
-        return IEventHandle::Create(self, parentId, NActors::NewEvent<TEvents::TEvWakeup>(), 0);
+        return IEventHandle::New(self, parentId, NActors::NewEvent<TEvents::TEvWakeup>(), 0);
     }
 
     void OnWakeup() {

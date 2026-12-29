@@ -98,7 +98,7 @@ private:
     }
 
     TAutoPtr<NActors::IEventHandle> AfterRegister(const NActors::TActorId& self, const NActors::TActorId& parentId) override {
-        return NActors::IEventHandle::Create(self, parentId, NActors::NewEvent<NActors::TEvents::TEvBootstrap>(), 0);
+        return NActors::IEventHandle::New(self, parentId, NActors::NewEvent<NActors::TEvents::TEvBootstrap>(), 0);
     }
 
     void OnFailure() {

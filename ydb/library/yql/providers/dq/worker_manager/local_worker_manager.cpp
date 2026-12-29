@@ -108,7 +108,7 @@ private:
     })
 
     TAutoPtr<IEventHandle> AfterRegister(const TActorId& self, const TActorId& parentId) override {
-        return IEventHandle::Create(self, parentId, NActors::NewEvent<TEvents::TEvBootstrap>(), 0);
+        return IEventHandle::New(self, parentId, NActors::NewEvent<TEvents::TEvBootstrap>(), 0);
     }
 
     void Bootstrap() {
@@ -219,7 +219,7 @@ private:
 
         FreeOnDeadline();
 
-        TActivationContext::Schedule(TDuration::MilliSeconds(800), IEventHandle::Create(SelfId(), SelfId(), NActors::NewEvent<TEvents::TEvWakeup>(), 0));
+        TActivationContext::Schedule(TDuration::MilliSeconds(800), IEventHandle::New(SelfId(), SelfId(), NActors::NewEvent<TEvents::TEvWakeup>(), 0));
     }
 
     void DoPassAway() override {

@@ -37,7 +37,7 @@ public:
 
         auto callbackId = ctx.Register(callback.Release());
 
-        ctx.Send(NActors::IEventHandle::Create(NActors::GetNameserviceActorId(), callbackId, localRequest.Release()));
+        ctx.Send(NActors::IEventHandle::New(NActors::GetNameserviceActorId(), callbackId, localRequest.Release()));
     }
 };
 
